@@ -1,8 +1,12 @@
 # Third-party notices
 
-## Patrick Hand
+## Inter
 
-`assets/fonts/PatrickHand-Regular.ttf` is Patrick Hand by Patrick Wagesreiter, distributed through Google Fonts under the SIL Open Font License, version 1.1. The font may be embedded and redistributed with the game. Source and license: <https://github.com/google/fonts/tree/main/ofl/patrickhand>.
+`assets/fonts/Inter.woff2` is Inter, Copyright 2020 The Inter Project Authors, distributed under the SIL Open Font License, version 1.1. The font may be embedded and redistributed with the game. The license text is in `assets/fonts/Inter-OFL.txt`. Source: <https://github.com/rsms/inter>.
+
+## 3D models and art
+
+The models in `assets/models/`, the logo and the icon are original to this project, made with `tools/blender/make_assets.py`.
 
 ## Godot Engine
 
@@ -10,4 +14,4 @@ Paddle Polygon is built with the Godot Engine, which is distributed under the MI
 
 ## Sound effects
 
-The files in `assets/audio/` are original short-form sound designs created for this project. They use dry wooden taps, paper fibers, pencil points, brush bristles, soft cardboard resonance, and restrained rubber impacts to match the game’s paper-and-ink visual language. They are intentionally compact, centered, and free of external sample dependencies.
+The files in `assets/audio/` are original sounds made for this project in LMMS, using only its built-in synths (TripleOscillator and Kicker) and the CAPS Plate reverb that ships with it. No samples are used. The LMMS projects are in `tools/lmms/projects/`, and `tools/lmms/make_sounds.py` rebuilds them.

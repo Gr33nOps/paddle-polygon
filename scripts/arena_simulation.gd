@@ -39,6 +39,14 @@ const LINE_SPEED_STEP := 1.03
 const DEPTH_BONUS := 0.22
 const WHIFF_LOCK := 0.4
 const HIT_HISTORY_SECONDS := 0.5
+## Online, "if you blocked it on your screen, it counts": when the server's
+## copy of a paddle just misses, the positions that player reported in this
+## last moment are checked too (their messages arrive a little bunched up,
+## so the server's copy can trail what they saw).
+const BLOCK_GRACE_SECONDS := 0.15
+## ...but only positions the paddle could really have reached from where the
+## server has it, so a cheat can't teleport it.
+const BLOCK_REACH := PADDLE_SPEED * BLOCK_GRACE_SECONDS * 1.5
 
 const START_DELAY := 1.6
 const SHRINK_DELAY := 1.8
@@ -72,6 +80,8 @@ var events: Array[Dictionary] = []
 var _target: Array[float] = []
 var _input_age: Array[float] = []
 var _hit_lock: Array[float] = []
+## Per seat: [tick, position] of each position the player reported lately.
+var _reported: Array[Array] = []
 var _line_history: Array[Vector3] = []
 var _last_out_tick := -1
 
@@ -90,6 +100,7 @@ func reset_match(players: int) -> void:
 	_target.clear()
 	_input_age.clear()
 	_hit_lock.clear()
+	_reported.clear()
 	for seat in seat_count:
 		order.append(seat)
 		paddle_pos.append(0.0)
@@ -98,6 +109,7 @@ func reset_match(players: int) -> void:
 		_target.append(-1.0)
 		_input_age.append(0.0)
 		_hit_lock.append(0.0)
+		_reported.append([])
 	_center_paddles()
 	ball_pos = Vector2.ZERO
 	ball_vel = Vector2.ZERO
@@ -200,6 +212,12 @@ func set_target(seat: int, target: float) -> void:
 	var walls := maxi(wall_count(), 3)
 	_target[seat] = clampf(target, paddle_min(walls), paddle_max(walls))
 	_input_age[seat] = 0.0
+	if seat < _reported.size():
+		var recent: Array = _reported[seat]
+		recent.append(Vector2(tick_number, _target[seat]))
+		var oldest := tick_number - int(BLOCK_GRACE_SECONDS * SIM_RATE)
+		while not recent.is_empty() and recent[0].x < oldest:
+			recent.pop_front()
 
 
 ## A swing in the line finale. at_tick lets the server judge it against where
@@ -379,6 +397,8 @@ func _center_paddles() -> void:
 		paddle_prev[seat] = paddle_pos[seat]
 		paddle_vel[seat] = 0.0
 		_target[seat] = -1.0
+		if seat < _reported.size():
+			_reported[seat].clear()
 
 
 func _update_paddle(seat: int, delta: float) -> void:
@@ -466,7 +486,10 @@ func _hit_paddle(wall: int, previous: Vector2) -> bool:
 	var center := lerpf(paddle_prev[seat], paddle_pos[seat], f)
 	var half := paddle_length(walls) * 0.5
 	if absf(contact_u - center) > half + BALL_RADIUS:
-		return false
+		var reported := _reported_block(seat, contact_u, center, half)
+		if is_nan(reported):
+			return false
+		center = reported
 	# Hitting near a paddle's end sends the ball off at a sharper angle.
 	var hit := clampf((contact_u - center) / half, -1.0, 1.0)
 	var angle := hit * deg_to_rad(MAX_BOUNCE_ANGLE_DEG)
@@ -487,6 +510,22 @@ func _hit_paddle(wall: int, previous: Vector2) -> bool:
 	hits += 1
 	events.append({"type": "paddle", "seat": seat, "x": ball_pos.x, "y": ball_pos.y})
 	return true
+
+
+## A position this player reported in the last moment that blocks a ball
+## arriving at contact_u, and that their paddle could have reached from where
+## the server has it; NAN if there is none.
+func _reported_block(seat: int, contact_u: float, server_center: float, half: float) -> float:
+	if seat >= _reported.size():
+		return NAN
+	var oldest := tick_number - int(BLOCK_GRACE_SECONDS * SIM_RATE)
+	for entry in _reported[seat]:
+		var report: Vector2 = entry
+		if report.x < oldest or absf(report.y - server_center) > BLOCK_REACH:
+			continue
+		if absf(contact_u - report.y) <= half + BALL_RADIUS:
+			return report.y
+	return NAN
 
 
 func _exited_wall() -> int:

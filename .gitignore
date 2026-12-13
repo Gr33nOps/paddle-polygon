@@ -7,3 +7,15 @@
 *.exe
 *.pck
 *.tmp
+*.blend1
+
+# A listening reel of every sound (made by hand, not part of the game)
+tools/lmms/preview.wav
+
+# Signing keys never go in the repo (the release key lives outside it)
+*.keystore
+*.jks
+*.idsig
+
+# Godot's Android build template (installed by the first Play Store build)
+/android/

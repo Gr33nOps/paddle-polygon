@@ -23,12 +23,14 @@ The free service may sleep when idle. The client therefore keeps the explicit wa
 Every room is a polygon match with one side per person in the room, from 2 to 10. There are no AI players. The rules live in `arena_simulation.gd`, a verbatim copy of the client's file (a client test checks they match).
 
 Clients send:
-- `create_room` with `name`, and `join_room` with `code` and `name` (names are cleaned to capital letters, digits and spaces, at most 12 characters)
+- `create_room` with `name` (and `public`, default false), and `join_room` with `code` and `name` (names are cleaned to capital letters, digits and spaces, at most 12 characters)
+- `quick_join` with `name`: joins the fullest public room that is still waiting, or opens a new public room
+- `set_public` with `public` (host only, between matches): opens the room to `quick_join` or makes it code-only
 - `start` (host only, at least 2 people, between matches) and `leave_room`
 - `input` with `target_y`: the client's predicted paddle position along its wall. The server moves its paddle toward it under a speed cap, so clients never set positions, the ball, or who is out directly.
 - `hit` with `tick`: a swing in the line finale, stamped with the server tick the player saw. A swing that arrives late is judged against the ball's recorded position at that tick; one that arrives early is held until that tick.
 - `ping` with an optional timestamp `t`, echoed in `pong` so the client can measure round-trip time.
 
-The server answers with `arena_room` (your seat), keeps everyone updated with `arena_lobby` (names, your seat, host, whether a match is running), sends `arena_started` with everyone's names when the host starts, and then streams `arena_snapshot` messages at 40 Hz. A player who leaves mid-match is knocked out and the others play on. When the match ends the room waits for the host to start the next one, and new friends can join.
+The server answers with `arena_room` (your seat), keeps everyone updated with `arena_lobby` (names, your seat, host, whether a match is running), sends `arena_started` with everyone's names when the host starts (or, in a public room, when its countdown runs out: 10 seconds after the second person arrives, at least 4 seconds after anyone new joins, 3 seconds once full; `arena_lobby` carries `public` and `starts_in`), and then streams `arena_snapshot` messages at 40 Hz. A player who leaves mid-match is knocked out and the others play on. When the match ends the room waits for the host to start the next one, and new friends can join.
 
 Clients draw the ball one round trip ahead of the latest snapshot, which is when their own input reaches the server, and replay their own recent paddle positions when predicting returns. Corrections from new snapshots glide out instead of snapping.

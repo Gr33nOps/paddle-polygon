@@ -17,7 +17,7 @@ func configure(send_callback: Callable) -> void:
 	_rng.randomize()
 
 
-func create_room(peer_id: int, player_name: String) -> String:
+func create_room(peer_id: int, player_name: String, public: bool = false) -> String:
 	if peer_rooms.has(peer_id):
 		_send_error(peer_id, "ALREADY IN A ROOM")
 		return ""
@@ -27,6 +27,7 @@ func create_room(peer_id: int, player_name: String) -> String:
 	var code := _new_code()
 	var room = ARENA_ROOM_SCRIPT.new()
 	room.configure(code, _send_callback)
+	room.public = public
 	if not room.add_player(peer_id, player_name):
 		_send_error(peer_id, "COULD NOT CREATE ROOM")
 		return ""
@@ -55,6 +56,24 @@ func join_room(peer_id: int, code: String, player_name: String) -> bool:
 	return true
 
 
+## PLAY: puts the player in the fullest public room that is still waiting
+## (so matches fill up and start sooner), or opens a new public room.
+func quick_join(peer_id: int, player_name: String) -> String:
+	if peer_rooms.has(peer_id):
+		_send_error(peer_id, "ALREADY IN A ROOM")
+		return ""
+	var best := ""
+	var best_count := 0
+	for room_code in rooms:
+		var room = rooms[room_code]
+		if room.is_open_to_public() and room.seats.size() > best_count:
+			best = room_code
+			best_count = room.seats.size()
+	if best.is_empty():
+		return create_room(peer_id, player_name, true)
+	return best if join_room(peer_id, best, player_name) else ""
+
+
 func leave_room(peer_id: int) -> void:
 	if not peer_rooms.has(peer_id):
 		_send_error(peer_id, "NOT IN A ROOM")
@@ -81,12 +100,14 @@ func handle_message(peer_id: int, message: Dictionary) -> void:
 				reply["t"] = client_time
 			_send(peer_id, reply)
 		"create_room":
-			create_room(peer_id, str(message.get("name", "")))
+			create_room(peer_id, str(message.get("name", "")), bool(message.get("public", false)))
+		"quick_join":
+			quick_join(peer_id, str(message.get("name", "")))
 		"join_room":
 			join_room(peer_id, str(message.get("code", "")), str(message.get("name", "")))
 		"leave_room":
 			leave_room(peer_id)
-		"input", "hit", "start":
+		"input", "hit", "start", "set_public":
 			if not peer_rooms.has(peer_id):
 				_send_error(peer_id, "JOIN A ROOM FIRST")
 				return

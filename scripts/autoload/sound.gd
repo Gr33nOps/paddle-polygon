@@ -1,17 +1,26 @@
 extends Node
-## Plays the game's short paper-and-ink sound effects. Press M to mute.
+## Plays the game's sound effects. Every one is made in LMMS (see
+## tools/lmms/make_sounds.py): glassy tones tuned to A major pentatonic, so
+## sounds that overlap stay in tune. Press M to mute.
 
 const SOUNDS := {
-	# name: [file, volume 0..1]
-	"paddle": ["res://assets/audio/paddle-hit.ogg", 0.62],
-	"wall": ["res://assets/audio/wall-hit.ogg", 0.28],
-	"point": ["res://assets/audio/point-miss.ogg", 0.38],
-	"win": ["res://assets/audio/ui-confirm.ogg", 0.42],
-	"win_low": ["res://assets/audio/ui-confirm.ogg", 0.32],
-	"ui": ["res://assets/audio/ui-click.ogg", 0.28],
-	"nav": ["res://assets/audio/ui-nav.ogg", 0.22],
-	"confirm": ["res://assets/audio/ui-confirm.ogg", 0.36],
+	# name: volume 0..1 (the file is res://assets/audio/<name>.ogg)
+	"paddle": 0.7,
+	"wall": 0.4,
+	"point": 0.6,
+	"win": 0.6,
+	"ui": 0.4,
+	"nav": 0.3,
+	"confirm": 0.45,
+	"back": 0.4,
+	"swing": 0.45,
+	"whiff": 0.45,
+	"start": 0.5,
+	"shatter": 0.35,
+	"join": 0.5,
 }
+## How many of one sound can ring at once (fast rallies overlap).
+const VOICES := 4
 
 var muted := false
 
@@ -22,8 +31,9 @@ func _ready() -> void:
 	for sound_name in SOUNDS:
 		var player := AudioStreamPlayer.new()
 		player.name = sound_name
-		player.stream = load(SOUNDS[sound_name][0])
-		player.volume_db = linear_to_db(SOUNDS[sound_name][1])
+		player.stream = load("res://assets/audio/%s.ogg" % sound_name)
+		player.volume_db = linear_to_db(SOUNDS[sound_name])
+		player.max_polyphony = VOICES
 		add_child(player)
 
 
@@ -43,8 +53,7 @@ func play(sound_name: String, pitch: float = 1.0) -> void:
 
 
 func play_win() -> void:
-	play("win_low", 0.95)
-	play("win", 1.1)
+	play("win")
 
 
 func toggle_mute() -> void:

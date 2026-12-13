@@ -11,35 +11,39 @@ config_version=5
 [application]
 
 config/name="Paddle Polygon"
-config/version="1.3.3"
+config/version="1.4.0"
 run/main_scene="res://scenes/arena.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
-boot_splash/bg_color=Color(1, 1, 1, 1)
+boot_splash/bg_color=Color(0.09, 0.08, 0.24, 1)
 boot_splash/stretch_mode=0
 boot_splash/image="res://assets/art/logo.png"
 config/icon="res://assets/art/icon.svg"
+config/quit_on_go_back=false
 
 [autoload]
 
 Settings="*res://scripts/autoload/settings.gd"
 Sound="*res://scripts/autoload/sound.gd"
-InkEffects="*res://scripts/autoload/ink_effects.gd"
 Network="*res://scripts/autoload/network.gd"
 
 [display]
 
+window/size/viewport_width=960
+window/size/viewport_height=540
 window/size/window_width_override=1152
 window/size/window_height_override=648
 window/stretch/mode="canvas_items"
-window/stretch/aspect="keep"
+window/stretch/aspect="expand"
+window/handheld/orientation=6
 
 [gui]
 
-theme/custom="res://assets/ink_theme.tres"
+theme/custom="res://assets/ui_theme.tres"
 
 [rendering]
 
 renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
-viewport/hdr_2d=true
-environment/defaults/default_clear_color=Color(1, 1, 1, 1)
+environment/defaults/default_clear_color=Color(0.09, 0.08, 0.24, 1)
+anti_aliasing/quality/msaa_3d=2

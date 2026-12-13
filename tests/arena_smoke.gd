@@ -187,18 +187,41 @@ func _test_scene_flow() -> void:
 	await process_frame
 	var menu = scene.menu
 	var court = scene.court
-	_check(scene.phase == scene.Phase.TITLE and menu.options == ["play"], "the game opens on a single PLAY button")
-	_check(menu.title.text == "PADDLE POLYGON" and ProjectSettings.get_setting("application/config/name") == "Paddle Polygon", "the game is called Paddle Polygon")
+	_check(scene.phase == scene.Phase.TITLE and menu.options == ["settings", "play", "friends"] and menu.selected() == "play", "the game opens on settings, PLAY and friends, with PLAY highlighted")
+	_check(menu.title.text.replace("\n", " ") == "PADDLE POLYGON" and ProjectSettings.get_setting("application/config/name") == "Paddle Polygon", "the game is called Paddle Polygon")
 	scene._on_menu_choice("play")
-	_check(scene.phase == scene.Phase.PLAY and menu.options == ["create", "join", "back"] and menu.text_box.visible, "PLAY asks for your name, then create or join")
-	scene._on_menu_choice("create")
-	_check(menu.status.text == "TYPE YOUR NAME FIRST", "you need a name before making a room")
+	_check(scene.phase == scene.Phase.NAME and menu.text_box.visible, "PLAY asks for your name first")
+	scene._on_menu_choice("ok")
+	_check(menu.status.text == "TYPE YOUR NAME FIRST", "you need a name before playing")
 	menu.text_box.text = "zain"
-	scene._on_menu_choice("join")
-	_check(scene.phase == scene.Phase.JOIN and settings.player_name() == "ZAIN", "your name is saved and the join screen asks for a code")
-	scene._go_back()
+	scene._on_menu_choice("ok")
+	_check(scene.phase == scene.Phase.WAIT and menu.title.text == "FINDING GAME" and scene._waiting_for == "quick" and settings.player_name() == "ZAIN", "your name is saved and PLAY looks for a public game")
 	scene._go_back()
 	_check(scene.phase == scene.Phase.TITLE, "Esc steps back to the title")
+	scene._on_menu_choice("settings")
+	_check(scene.phase == scene.Phase.SETTINGS and menu.text_box.text == "ZAIN", "settings show your name")
+	_check(menu.options == ["sound", "done"] and menu.selected() == "done" and menu._corner.visible and menu._corner_id == "back", "back is the corner button, not one of the main buttons")
+	menu.text_box.text = "zain k"
+	scene._go_back()
+	_check(scene.phase == scene.Phase.TITLE and settings.player_name() == "ZAIN K", "leaving settings saves your name")
+	scene._on_menu_choice("play")
+	_check(scene.phase == scene.Phase.WAIT and scene._waiting_for == "quick", "once you have a name, PLAY goes straight to finding a game")
+	scene._go_back()
+	scene._on_menu_choice("friends")
+	_check(scene.phase == scene.Phase.JOIN and menu.options == ["create", "join_code"] and menu.text_box.visible, "friends: type a room code or create a room")
+	scene._go_back()
+	# A public room counts down; only the host sees the public/private switch.
+	network.seat = 0
+	network.room_code = "AB12CD"
+	scene._waiting_public = true
+	scene._on_room_joined()
+	scene._on_lobby_changed({"names": ["ZAIN K", "SARA"], "host": 0, "public": true, "starts_in": 8})
+	_check(menu.options == ["privacy", "start", "invite"] and menu.selected() == "start" and menu.status.text == "STARTS IN 8", "a public room shows its countdown, and the host can switch it")
+	scene._on_lobby_changed({"names": ["ZAIN K", "SARA"], "host": 1, "public": false, "starts_in": -1})
+	_check(menu.options == ["invite"] and menu.status.text == "", "a private room just waits for the host")
+	network.room_code = ""
+	network.seat = -1
+	scene.show_title()
 	network.disconnect_from_server()
 
 	# A seven-player match, fed by snapshots as if they came from the server.
@@ -214,26 +237,40 @@ func _test_scene_flow() -> void:
 	for paddle in court.paddles:
 		visible_paddles += 1 if paddle.visible else 0
 	_check(scene.phase == scene.Phase.PLAYING and visible_paddles == 7, "every player's wall shows a paddle")
-	var bottom: Vector2 = court.paddles[0].position
+	var bottom: Vector2 = court.paddle_points[0]
 	_check(bottom.y > court.CENTER.y + 150.0 and absf(bottom.x - court.CENTER.x) < 140.0, "your own paddle is drawn at the bottom")
 	_check(court.name_labels[3].visible and court.name_labels[3].text == "OMAR", "players' names are shown by their walls")
+	var thumb := InputEventScreenTouch.new()
+	thumb.pressed = true
+	thumb.position = Vector2(100.0, 400.0)
+	scene._input(thumb)
+	_check(scene.paddle_input() == 1.0, "holding a thumb on the left half moves left")
+	var slide := InputEventScreenDrag.new()
+	slide.position = Vector2(300.0, 400.0)
+	scene._input(slide)
+	_check(scene.paddle_input() == -1.0, "sliding the thumb right steers right")
+	slide.position = Vector2(220.0, 400.0)
+	scene._input(slide)
+	_check(scene.paddle_input() > 0.0, "sliding back turns at once")
+	thumb.pressed = false
+	scene._input(thumb)
+	_check(scene.paddle_input() == 0.0, "letting go stops")
 	server_sim.knock_out(3)
 	scene._on_snapshot(server_sim.snapshot())
 	for _i in 60:
 		scene._physics_process(1.0 / 60.0)
-	_check(court.lines.corners.size() == 6, "a knockout folds the court into the next polygon")
+	_check(court.corners.size() == 6, "a knockout folds the court into the next polygon")
 	server_sim.knock_out(0)
 	scene._on_snapshot(server_sim.snapshot())
 	scene._physics_process(1.0 / 60.0)
 	_check(court.hint_label.text.begins_with("YOU'RE OUT"), "a knocked-out player keeps watching")
 	scene.handle_key(KEY_ESCAPE)
-	_check(scene.phase == scene.Phase.PAUSED, "Esc opens the menu during a match")
-	scene.handle_key(KEY_ESCAPE)
+	_check(scene.phase == scene.Phase.PLAYING, "a live match can't be paused")
 	for seat in [1, 2, 4, 5]:
 		server_sim.knock_out(seat)
 	scene._on_snapshot(server_sim.snapshot())
 	_check(scene.phase == scene.Phase.OVER and menu.title.text == "NOOR WINS", "the game over screen names the winner")
-	_check(menu.options == ["room", "leave"], "after a match you go back to the room or leave")
+	_check(menu.options == ["home", "room", "invite"] and menu.selected() == "room", "after a match: home, play again (highlighted) or invite")
 	network.seat = -1
 	scene.free()
 	settings.save_player_name(saved_name)

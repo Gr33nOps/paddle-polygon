@@ -34,7 +34,11 @@ func invite_link(room_code: String) -> String:
 	var page := GAME_URL
 	if OS.has_feature("web"):
 		var here = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
-		if here != null and not str(here).is_empty():
+		var host = JavaScriptBridge.eval("window.location.hostname", true)
+		# On itch.io the game runs in a frame on another address that can't see
+		# the link's ?room=, so invites go to the game's own page instead.
+		var embedded := host != null and (str(host).ends_with("itch.zone") or str(host).ends_with("itch.io") or str(host).ends_with("hwcdn.net"))
+		if here != null and not str(here).is_empty() and not embedded:
 			page = str(here)
 	return "%s?room=%s" % [page, room_code]
 

@@ -59,10 +59,13 @@ func _process(delta: float) -> void:
 			while _socket.get_available_packet_count() > 0:
 				_handle_packet(_socket.get_packet())
 		WebSocketPeer.STATE_CLOSED:
-			_reset("CONNECTION CLOSED (%d)" % _socket.get_close_code())
+			if state == STATE_CONNECTING:
+				_reset("LOCAL SERVER NOT RUNNING" if _is_local() else "CAN'T CONNECT. TRY AGAIN")
+			else:
+				_reset("CONNECTION LOST")
 		_:
 			if state == STATE_CONNECTING and _now() - _connect_started > _connect_timeout:
-				_reset("LOCAL SERVER NOT RUNNING. START server/server_main.tscn" if _is_local() else "COULDN'T CONNECT. SERVER MAY BE WAKING UP")
+				_reset("LOCAL SERVER NOT RUNNING" if _is_local() else "CAN'T CONNECT. TRY AGAIN")
 
 
 # --- actions the game calls ---------------------------------------------------
@@ -73,10 +76,12 @@ func connect_to_server() -> void:
 		disconnect_from_server()
 	_socket = WebSocketPeer.new()
 	if _socket.connect_to_url(_server_url) != OK:
-		_reset("COULDN'T START CONNECTION")
+		_reset("CAN'T CONNECT")
 		return
 	_connect_started = _now()
-	_connect_timeout = 8.0 if _is_local() else 45.0
+	# The free online server sleeps when nobody plays and takes up to about a
+	# minute to wake.
+	_connect_timeout = 8.0 if _is_local() else 75.0
 	var hint := "START server/server_main.tscn FOR LOCAL PLAY" if _is_local() else "FREE SERVER MAY TAKE A MOMENT TO WAKE UP"
 	_set_state(STATE_CONNECTING, "CONNECTING TO ONLINE SERVER...\n" + hint)
 
@@ -93,6 +98,21 @@ func create_room(player_name: String) -> void:
 		return
 	if _send({"type": "create_room", "name": player_name}):
 		_set_state(STATE_CONNECTED, "CREATING ROOM...")
+
+
+## PLAY: the server puts us in a public room with anyone, or opens one.
+func quick_join(player_name: String) -> void:
+	if state != STATE_CONNECTED or not room_code.is_empty():
+		_report_error("FINISH THE CURRENT ONLINE ACTION FIRST")
+		return
+	if _send({"type": "quick_join", "name": player_name}):
+		_set_state(STATE_CONNECTED, "FINDING A GAME...")
+
+
+## Host only: open the room to PLAY (public) or keep it to friends with the
+## code (private).
+func set_room_public(public: bool) -> void:
+	_send({"type": "set_public", "public": public})
 
 
 func join_room(code: String, player_name: String) -> void:
