@@ -5,6 +5,7 @@ extends Node
 const DEFAULT_PORT := 9080
 ## A frame-rate cap keeps the server from using more CPU than it needs.
 const SERVER_MAX_FPS := 240
+const SERVER_NAP_USEC := 1000
 const ROOM_MANAGER_SCRIPT = preload("res://room_manager.gd")
 
 var tcp_server := TCPServer.new()
@@ -14,6 +15,11 @@ var rooms = ROOM_MANAGER_SCRIPT.new()
 
 
 func _ready() -> void:
+	# With no window to draw, Godot naps about 7 ms after every frame. On a
+	# game server that nap is lag: every message waits for the next frame, and
+	# the 40-per-second snapshots slip to 36. A 1 ms nap keeps the CPU low and
+	# the frame-rate cap does the rest.
+	OS.low_processor_usage_mode_sleep_usec = SERVER_NAP_USEC
 	Engine.max_fps = SERVER_MAX_FPS
 	rooms.configure(_send_to_peer)
 	var port := _read_port()

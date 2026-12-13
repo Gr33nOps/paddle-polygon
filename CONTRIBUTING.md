@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for helping improve Paddle Polygon. Contributions should keep the game's paper-and-ink feel and focus on correctness, usability, performance, accessibility or documentation.
+Thank you for helping improve Paddle Polygon. Contributions should keep the game's clean, low-poly look and focus on correctness, usability, performance, accessibility or documentation.
 
 ## Before opening a change
 

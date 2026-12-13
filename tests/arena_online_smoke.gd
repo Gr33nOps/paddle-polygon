@@ -63,8 +63,8 @@ func _begin_round(size: int) -> void:
 	if size == 3 and friend.connect_to_url(url) != OK:
 		_finish(false, "friend connection start failed")
 		return
-	scene.show_play_menu()
-	scene.menu.text_box.text = "tester"
+	scene.show_title()
+	scene.get_node("/root/Settings").save_player_name("TESTER")
 
 
 func _process(delta: float) -> bool:
@@ -81,7 +81,7 @@ func _process(delta: float) -> bool:
 		friend.send_text(JSON.stringify({"type": "join_room", "code": room_code, "name": "friend"}))
 	if not room_code.is_empty() and not join_sent and (round_size == 2 or people_in_room >= 2):
 		join_sent = true
-		scene._on_menu_choice("join")
+		scene._on_menu_choice("friends")
 		scene.menu.text_box.text = room_code.to_lower()
 		scene._join_typed_code()
 	if people_in_room >= round_size and scene.phase == scene.Phase.ROOM and not start_sent:
@@ -156,7 +156,7 @@ func _line_round() -> bool:
 func _physics_process(delta: float) -> bool:
 	if scene == null or not is_instance_valid(scene) or scene.phase != scene.Phase.PLAYING or round_size != 3:
 		return false
-	var ball_position: Vector2 = scene.court.ball.position
+	var ball_position: Vector2 = scene.court.ball_point
 	if scene.sim.state == "play" and scene.court.ball.visible:
 		ball_seen = true
 		if last_ball != Vector2.INF:

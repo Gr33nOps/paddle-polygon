@@ -10,6 +10,8 @@ func _initialize() -> void:
 	_test_room_flow()
 	_test_full_room()
 	_test_held_hit()
+	_test_public_rooms()
+	_test_reported_blocks()
 	if failures.is_empty():
 		print("PONG arena room smoke: passed")
 		quit(0)
@@ -82,6 +84,65 @@ func _test_held_hit() -> void:
 		room._apply_due_hits()
 		sim.tick(1.0 / 120.0)
 	_check(sim.ball_vel.x > 0.0, "a swing that reaches the server early is held until the moment the player saw")
+
+
+func _test_public_rooms() -> void:
+	sent.clear()
+	var manager = ROOM_MANAGER_SCRIPT.new()
+	manager.configure(func(peer_id: int, message: Dictionary) -> void: sent.append([peer_id, message]))
+	var private_code: String = manager.create_room(1, "friend")
+	var first: String = manager.quick_join(2, "a")
+	_check(first != private_code and manager.rooms[first].public, "PLAY never lands in a private room; it opens a public one")
+	_check(int(_last_of(2, "arena_lobby").get("starts_in", 0)) == -1, "alone in a public room: no countdown yet")
+	_check(manager.quick_join(3, "b") == first, "the next PLAY joins the waiting public room")
+	var room = manager.rooms[first]
+	_check(room.countdown > 0.0 and int(_last_of(3, "arena_lobby").get("starts_in", -1)) == 10, "two players start a countdown")
+	for _i in 6 * 60:
+		manager.tick(1.0 / 60.0)
+	_check(manager.quick_join(4, "c") == first and room.countdown >= 3.9, "someone joining late still gets a few seconds")
+	manager.handle_message(4, {"type": "set_public", "public": false})
+	_check(room.public, "only the host can make a room private")
+	for _i in 5 * 60:
+		manager.tick(1.0 / 60.0)
+	_check(room.started and room.simulation.seat_count == 3, "a public room starts by itself")
+	_check(manager.quick_join(5, "d") != first, "PLAY skips a public room mid-match")
+	var other: String = str(manager.peer_rooms[5])
+	manager.quick_join(6, "e")
+	manager.handle_message(5, {"type": "set_public", "public": false})
+	_check(not manager.rooms[other].public and manager.rooms[other].countdown < 0.0, "the host can make a room private, which stops the countdown")
+	_check(manager.quick_join(7, "f") != other, "PLAY skips private rooms")
+	manager.handle_message(1, {"type": "set_public", "public": true})
+	_check(manager.rooms[private_code].public, "a friends' room can be opened to everyone")
+
+
+## "If you blocked it on your screen, it counts", within limits.
+func _test_reported_blocks() -> void:
+	var sim_script = load("res://arena_simulation.gd")
+	_check(_block_case(sim_script, 0.0, 0) == true, "a block the player reported a moment ago counts even if the server's paddle is a bit behind")
+	_check(_block_case(sim_script, 0.0, 40) == false, "a report older than the grace time doesn't count")
+	_check(_block_case(sim_script, 200.0, 0) == false, "a reported position too far for the paddle to reach doesn't count")
+	_check(_block_case(sim_script, NAN, 0) == false, "with no report, a ball past the paddle is still a miss")
+
+
+## Fires the ball just past the server's paddle on wall 0. The player reported
+## a block at the ball's spot (plus extra, to test reach) ticks_ago ticks ago.
+func _block_case(sim_script, extra: float, ticks_ago: int) -> bool:
+	var sim = sim_script.new()
+	sim.reset_match(3)
+	sim.state = sim.STATE_PLAY
+	var frame: Array[Vector2] = sim.wall_frame(0, 3)
+	var center: float = sim.paddle_pos[sim.order[0]]
+	var half: float = sim.paddle_length(3) * 0.5
+	var contact: float = center + half + sim.BALL_RADIUS + 12.0
+	if not is_nan(extra):
+		sim.tick_number = 100
+		sim.set_target(sim.order[0], contact + extra)
+		sim.tick_number = 100 + ticks_ago
+	sim.ball_pos = frame[0] + frame[1] * contact + frame[2] * (sim.contact_plane() + 12.0)
+	sim.ball_vel = -frame[2] * 400.0
+	for _i in 12:
+		sim.advance_ball(1.0 / 120.0, false)
+	return sim.hits == 1
 
 
 func _last_of(peer_id: int, message_type: String) -> Dictionary:
