@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-	<!-- Paddle Polygon loading logo. Made by tools/make_icon.py. -->
-	<path d="M124.00,64.00 94.00,115.96 34.00,115.96 4.00,64.00 34.00,12.04 94.00,12.04Z M112.22,64.00 88.11,105.76 39.89,105.76 15.78,64.00 39.89,22.24 88.11,22.24Z" fill="#ffffff" fill-rule="evenodd"/>
-	<rect x="44.20" y="87.76" width="39.60" height="9.00" rx="2.25" fill="#ff4d6d"/>
-	<polygon points="82.59,63.70 74.80,68.20 67.01,63.70 67.01,54.70 74.80,50.20 82.59,54.70" fill="#ffffff"/>
-</svg>

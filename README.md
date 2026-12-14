@@ -102,11 +102,12 @@ blender --background --factory-startup --python tools/blender/make_assets.py
 
 It writes `assets/models/*.glb` and saves `tools/blender/paddle_polygon.blend` for hand tweaks. Player colours live in `scripts/palette.gd`.
 
-The icon and the loading logo are flat 2D drawings of the court, made by a small script. It writes the SVGs; Godot then renders the PNGs (Android launcher icons and `assets/art/logo.png`):
+The icon is a flat 2D drawing of the court, made by a small script. It writes the SVGs; Godot then renders the Android launcher icons. The picture shown when a link to the game is shared, `assets/art/card.png`, is the game name in its own font, drawn by `tools/make_card.py` (needs Pillow):
 
 ```bash
 python tools/make_icon.py
 godot --headless --path . --script res://tools/make_android_icons.gd
+python tools/make_card.py
 ```
 
 ## Sounds
@@ -186,7 +187,8 @@ tests/               automated checks
 tools/blender/       the Blender script that makes every model
 tools/fonts/         the script that makes the polygon font
 tools/lmms/          the LMMS projects for every sound, and the script that renders them
-tools/make_icon.py   draws the icon and the loading logo
+tools/make_icon.py   draws the icon
+tools/make_card.py   draws the picture shown when a link is shared
 web/web_shell.html   the web page around the game (loading screen)
 ```
 

@@ -6,7 +6,7 @@
 
 ## 3D models and art
 
-The models in `assets/models/` are original to this project, made with `tools/blender/make_assets.py`. The icon and the loading logo are original too, drawn by `tools/make_icon.py`.
+The models in `assets/models/` are original to this project, made with `tools/blender/make_assets.py`. The icon and the share picture are original too, drawn by `tools/make_icon.py` and `tools/make_card.py`.
 
 ## Godot Engine
 
