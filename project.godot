@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Paddle Polygon"
-config/version="1.4.0"
+config/version="1.4.1"
 run/main_scene="res://scenes/arena.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 boot_splash/bg_color=Color(0.09, 0.08, 0.24, 1)

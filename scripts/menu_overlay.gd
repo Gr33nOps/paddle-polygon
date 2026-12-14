@@ -7,8 +7,8 @@ extends CanvasLayer
 ## room) is a small chevron button in the top-left corner, as on a phone.
 ## Everything is kept inside the screen's safe area (clear of notches and
 ## camera holes) and shrinks to fit when a screen is short, like a phone
-## held sideways. Everything pops in
-## with a short animation and is sized to be easy to read and tap on a phone.
+## held sideways. Everything pops in with a short animation and is sized to
+## be easy to read and tap on a phone.
 ##
 ## It doesn't decide anything itself. When a button is used it emits
 ## `chosen(id)`; pressing Enter in the text box emits `text_entered`.
@@ -115,6 +115,7 @@ func _ready() -> void:
 	text_box.add_theme_stylebox_override("focus", _field_style(true))
 	text_box.resized.connect(func() -> void: text_box.pivot_offset = text_box.size * 0.5)
 	text_box.text_submitted.connect(func(_text: String) -> void: text_entered.emit())
+	text_box.text_changed.connect(func(_text: String) -> void: _update_caret())
 	_column.add_child(text_box)
 
 	_row = HBoxContainer.new()
@@ -211,8 +212,15 @@ func show_text_box(placeholder: String, max_length: int, text: String = "") -> v
 	text_box.max_length = max_length
 	text_box.text = text
 	text_box.caret_column = text.length()
+	_update_caret()
 	text_box.grab_focus()
 	_pop(text_box, 0.05, 0.85)
+
+
+## The text is centred, so in an empty box the caret would sit in the middle
+## of the hint and split it ("ROOM|CODE"). It shows once something is typed.
+func _update_caret() -> void:
+	text_box.add_theme_color_override("caret_color", Color(Palette.TEXT, 0.0 if text_box.text.is_empty() else 1.0))
 
 
 ## Shows who is in the room as coloured polygon chips. players is a list of

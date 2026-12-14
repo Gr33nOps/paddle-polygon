@@ -4,7 +4,7 @@ extends Node
 
 const ONLINE_SERVER_URL := "wss://pong-3l48.onrender.com"
 ## Where the game is hosted; used for invite links outside the browser.
-const GAME_URL := "https://gr33nops.github.io/pong/"
+const GAME_URL := "https://gr33nops.github.io/paddle-polygon/"
 const SETTINGS_FILE := "user://settings.cfg"
 const MAX_NAME_LENGTH := 12
 

@@ -68,7 +68,7 @@ press start when everyone's in. Rooms are private unless you open them up.
 The game server is free hosting that sleeps when nobody's playing. If the first
 connection takes up to a minute, it's waking up; after that it's quick.
 
-Made with Godot. Source code: https://github.com/Gr33nOps/pong
+Made with Godot. Source code: https://github.com/Gr33nOps/paddle-polygon
 
 ---
 
