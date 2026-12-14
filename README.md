@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src="assets/art/logo.png" alt="A dark hexagon court with white walls, a coloured paddle for each player and a white low-poly ball" width="180">
+<img src="assets/art/icon.svg" alt="The Paddle Polygon icon: a white hexagon court with a coral paddle and a white ball on indigo" width="128">
 
 # Paddle Polygon
 
 **Online Pong for 2 to 10 friends: one paddle per side, a court that shrinks as players are knocked out, and a one-dimensional finale.**
 
-[![Play in browser](https://img.shields.io/badge/PLAY_IN_BROWSER-111111?style=for-the-badge)](https://gr33nops.github.io/pong/)
-[![Latest release](https://img.shields.io/github/v/release/Gr33nOps/pong?style=for-the-badge&color=111111)](https://github.com/Gr33nOps/pong/releases/latest)
+[![Play in browser](https://img.shields.io/badge/PLAY_IN_BROWSER-111111?style=for-the-badge)](https://gr33nops.github.io/paddle-polygon/)
+[![Latest release](https://img.shields.io/github/v/release/Gr33nOps/paddle-polygon?style=for-the-badge&color=111111)](https://github.com/Gr33nOps/paddle-polygon/releases/latest)
 [![Godot 4.7](https://img.shields.io/badge/GODOT-4.7-111111?style=for-the-badge)](https://godotengine.org/)
 
-[Play now](https://gr33nops.github.io/pong/) · [Download](https://github.com/Gr33nOps/pong/releases/latest) · [Report a problem](https://github.com/Gr33nOps/pong/issues)
+[Play now](https://gr33nops.github.io/paddle-polygon/) · [Download](https://github.com/Gr33nOps/paddle-polygon/releases/latest) · [Report a problem](https://github.com/Gr33nOps/paddle-polygon/issues)
 
 </div>
 
@@ -61,7 +61,7 @@ The server runs the simulation 120 times a second and sends a snapshot 40 times 
 
 ## Download
 
-The [latest release](https://github.com/Gr33nOps/pong/releases/latest) includes:
+The [latest release](https://github.com/Gr33nOps/paddle-polygon/releases/latest) includes:
 
 - Windows x64 archive
 - Browser-ready Web archive for hosts such as itch.io (see [itch.io](#itchio) below)
@@ -100,7 +100,14 @@ Every model is made by one Blender script, so the art can be changed and rebuilt
 blender --background --factory-startup --python tools/blender/make_assets.py
 ```
 
-It writes `assets/models/*.glb`, renders `assets/art/logo.png` and saves `tools/blender/paddle_polygon.blend` for hand tweaks. Player colours live in `scripts/palette.gd` (and a copy at the top of the script, for the logo).
+It writes `assets/models/*.glb` and saves `tools/blender/paddle_polygon.blend` for hand tweaks. Player colours live in `scripts/palette.gd`.
+
+The icon and the loading logo are flat 2D drawings of the court, made by a small script. It writes the SVGs; Godot then renders the PNGs (Android launcher icons and `assets/art/logo.png`):
+
+```bash
+python tools/make_icon.py
+godot --headless --path . --script res://tools/make_android_icons.gd
+```
 
 ## Sounds
 
@@ -129,7 +136,7 @@ godot --headless --path . --export-debug "Android" build/android/paddle-polygon.
 ```
 
 - **Windows** is a single `.exe` with the game packed inside.
-- **Android** is an APK for 64- and 32-bit ARM phones, Android 7.0 and newer. It uses the Compatibility renderer (OpenGL ES) so it runs on as many phones as possible, and asks only for internet (online play) and vibration. Exporting needs the Android SDK, Java 17 and a debug keystore set in Godot's Editor Settings (Export > Android). A debug-signed APK installs on any phone that allows apps from outside the store. The launcher icons in `assets/art/android/` are made from the game icon by `tools/make_android_icons.gd`.
+- **Android** is an APK for 64- and 32-bit ARM phones, Android 7.0 and newer. It uses the Compatibility renderer (OpenGL ES) so it runs on as many phones as possible, and asks only for internet (online play) and vibration. Exporting needs the Android SDK, Java 17 and a debug keystore set in Godot's Editor Settings (Export > Android). A debug-signed APK installs on any phone that allows apps from outside the store. The launcher icons in `assets/art/android/` are made from the game icon by `tools/make_icon.py` and `tools/make_android_icons.gd`.
 
 ### Android release (Play Store)
 
@@ -176,9 +183,10 @@ scripts/
                        triangle shatter between screens, and the fonts
 server/              the online server (its own Godot project)
 tests/               automated checks
-tools/blender/       the Blender script that makes every model and the logo
+tools/blender/       the Blender script that makes every model
 tools/fonts/         the script that makes the polygon font
 tools/lmms/          the LMMS projects for every sound, and the script that renders them
+tools/make_icon.py   draws the icon and the loading logo
 web/web_shell.html   the web page around the game (loading screen)
 ```
 

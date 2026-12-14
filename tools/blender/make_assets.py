@@ -15,7 +15,6 @@ so Godot builds it in code from the same rules.
 
 Outputs:
     assets/models/*.glb                  paddle, ball, shard, pad
-    assets/art/logo.png                  boot splash / README logo (rendered)
     tools/blender/paddle_polygon.blend   the scene, to tweak by hand
 """
 
@@ -30,18 +29,6 @@ from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = os.path.normpath(os.path.join(HERE, "..", ".."))
 MODELS = os.path.join(PROJECT, "assets", "models")
-ART = os.path.join(PROJECT, "assets", "art")
-
-# Player colours (sRGB). Keep in step with scripts/palette.gd.
-PLAYERS = [
-    (1.00, 0.30, 0.43),
-    (0.15, 0.78, 0.98),
-    (1.00, 0.82, 0.25),
-    (0.61, 0.36, 1.00),
-    (0.18, 0.90, 0.62),
-    (1.00, 0.54, 0.12),
-]
-FLOOR = (0.07, 0.06, 0.19)
 
 # How bright each kind of face is: tops, bevels, sides.
 TOP = 1.0
@@ -110,17 +97,6 @@ def finish(name, bm, color_fn, seed=1, jitter=0.0):
     return obj
 
 
-def tint(obj, color):
-    colors = obj.data.color_attributes["Col"]
-    for item in colors.data:
-        c = item.color_srgb
-        item.color_srgb = (c[0] * color[0], c[1] * color[1], c[2] * color[2], 1.0)
-
-
-# --- models -------------------------------------------------------------------
-# Blender is Z-up; the glTF export turns that into Godot's Y-up.
-# Sizes are in metres: one simulation unit is 1 cm.
-
 def make_paddle():
     """A crisp bar, 1 m long (Godot stretches it), resting on the floor."""
     bm = bmesh.new()
@@ -181,95 +157,6 @@ def export(obj, filename):
     print("exported", path)
 
 
-# --- logo ---------------------------------------------------------------------
-
-def court_corners(sides, radius):
-    points = []
-    for i in range(sides):
-        angle = math.pi * 0.5 - math.pi / sides + math.tau * i / sides
-        points.append(Vector((math.cos(angle) * radius, -math.sin(angle) * radius, 0.0)))
-    return points
-
-
-def logo_scene():
-    """A hexagon court: dark floor, white walls, a coloured paddle per player, ball."""
-    sides = 6
-    corners = court_corners(sides, 2.7)
-    bm = bmesh.new()
-    bm.faces.new([bm.verts.new(c) for c in corners])
-    finish("logo_floor", bm, lambda c, n: FLOOR)
-
-    width = 0.08
-    height = 0.04
-    for i in range(sides):
-        a, b = corners[i], corners[(i + 1) % sides]
-        before, after = corners[i - 1], corners[(i + 2) % sides]
-
-        def miter(p, q, r):
-            # Outward corner point of a wall of this width at p, between q-p-r.
-            d1 = (p - q).normalized()
-            d2 = (r - p).normalized()
-            n1 = Vector((d1.y, -d1.x, 0.0))
-            n2 = Vector((d2.y, -d2.x, 0.0))
-            if n1.dot(p) < 0:
-                n1, n2 = -n1, -n2
-            m = (n1 + n2).normalized()
-            return p + m * (width / m.dot(n1))
-
-        outer_a = miter(a, before, b)
-        outer_b = miter(b, a, after)
-        bm = bmesh.new()
-        quad = [a, b, outer_b, outer_a]
-        low = [bm.verts.new(p) for p in quad]
-        high = [bm.verts.new(p + Vector((0, 0, height))) for p in quad]
-        for j in range(4):
-            bm.faces.new((low[j], low[(j + 1) % 4], high[(j + 1) % 4], high[j]))
-        bm.faces.new(high)
-        wall = finish("logo_wall_%d" % i, bm, lambda c, n: (by_facing(n),) * 3)
-        tint(wall, (1.0, 1.0, 1.0))
-
-        paddle = make_paddle()
-        middle = (a + b) * 0.5
-        along = (b - a).normalized()
-        paddle.location = middle - middle.normalized() * 0.25 + along * (((i * 0.41) % 0.8) - 0.4)
-        paddle.rotation_euler.z = math.atan2(along.y, along.x)
-        paddle.scale.x = 1.2
-        tint(paddle, PLAYERS[i])
-    ball = make_ball()
-    ball.location = (0.35, 0.2, 0.105)
-
-
-def render_logo():
-    scene = bpy.context.scene
-    for engine in ("BLENDER_EEVEE", "BLENDER_EEVEE_NEXT", "BLENDER_WORKBENCH"):
-        try:
-            scene.render.engine = engine
-            break
-        except TypeError:
-            continue
-    scene.render.resolution_x = 1024
-    scene.render.resolution_y = 1024
-    scene.render.film_transparent = True
-    scene.view_settings.view_transform = "Standard"
-
-    cam_data = bpy.data.cameras.new("Camera")
-    cam_data.type = "ORTHO"
-    cam_data.ortho_scale = 6.6
-    cam = bpy.data.objects.new("Camera", cam_data)
-    elevation = math.radians(72)
-    target = Vector((0.0, 0.0, 0.0))
-    cam.location = target + Vector((0.0, -math.cos(elevation), math.sin(elevation))) * 20.0
-    cam.rotation_euler = (math.pi * 0.5 - elevation, 0.0, 0.0)
-    scene.collection.objects.link(cam)
-    scene.camera = cam
-    if scene.render.engine == "BLENDER_WORKBENCH":
-        scene.display.shading.light = "FLAT"
-        scene.display.shading.color_type = "VERTEX"
-    scene.render.filepath = os.path.join(ART, "logo.png")
-    bpy.ops.render.render(write_still=True)
-    print("rendered logo with", scene.render.engine)
-
-
 # --- main ---------------------------------------------------------------------
 
 def main():
@@ -284,11 +171,8 @@ def main():
     for index, (build, filename) in enumerate(models):
         obj = build()
         export(obj, filename)
-        # Keep a copy in the saved .blend, off to the side and out of the logo.
+        # Keep a copy in the saved .blend, side by side.
         obj.location = (index * 1.6 - 2.4, 8.0, 0.0)
-        obj.hide_render = True
-    logo_scene()
-    render_logo()
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "paddle_polygon.blend"))
 
 

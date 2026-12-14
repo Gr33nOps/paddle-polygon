@@ -306,9 +306,10 @@ func _notification(what: int) -> void:
 			_go_back()
 
 
-## Esc / controller Start: one step back. Nothing during a live match.
+## Esc / controller Start: one step back. Nothing during a live match, or on
+## the title screen (there is nowhere further back to go).
 func _go_back() -> void:
-	if phase != Phase.PLAYING:
+	if phase != Phase.PLAYING and phase != Phase.TITLE:
 		Sound.play("back")
 	match phase:
 		Phase.SETTINGS:

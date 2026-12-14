@@ -8,7 +8,8 @@ any sound can be tweaked there by hand.
 
 This script writes the projects, has LMMS render each one
 (`lmms render <project>`), then trims the silence LMMS leaves at the end,
-evens out the loudness and saves assets/audio/<name>.ogg with ffmpeg.
+fades the tail out smoothly, evens out the loudness and saves
+assets/audio/<name>.ogg with ffmpeg.
 
 The sound of the game: clean, glassy and geometric. Everything is tuned to
 A major pentatonic (A, B, C#, E, F#), so any sounds that overlap stay in
@@ -21,6 +22,7 @@ Run from the project folder (LMMS 1.2 and ffmpeg needed):
 """
 
 import array
+import math
 import os
 import subprocess
 import sys
@@ -139,29 +141,29 @@ def glass(decay=0.14, release=0.06):
 SOUNDS = {
     # A ball off a paddle: a crystal "tok" with a quick click on top.
     "paddle": ([
-        track("tok", glass(), [(0, 60, A5, 100)], amp=envelope("elvol", decay=0.16, release=0.08), effects=plate(0.08, tail=0.3)),
+        track("tok", glass(), [(0, 60, A5, 100)], amp=envelope("elvol", decay=0.16, release=0.08), effects=plate(0.06, tail=0.25)),
         track("click", kicker(2400, 700, 28, click=0.5), [(0, 30, A4, 70)], volume=60),
-    ], -2.0, 0.3),
+    ], -2.0, 0.4),
     # A ball off a corner or side: lighter and higher.
     "wall": ([
         track("tink", triple([(TRIANGLE, 0, 100, 0), (SINE, 24, 30, 0)]), [(0, 40, E6, 100)],
-              amp=envelope("elvol", decay=0.09, release=0.05), effects=plate(0.06, tail=0.25)),
-    ], -4.0, 0.22),
+              amp=envelope("elvol", decay=0.09, release=0.05), effects=plate(0.05, tail=0.2)),
+    ], -4.0, 0.3),
     # A player is out and the court folds: three glass notes falling, over a thump.
     "point": ([
         track("fold", glass(), [(0, 70, E6, 100), (75, 70, CS6, 92), (150, 140, A5, 88)],
-              amp=envelope("elvol", decay=0.22, release=0.12), effects=plate(0.25, tail=0.7)),
+              amp=envelope("elvol", decay=0.22, release=0.12), effects=plate(0.2, tail=0.45)),
         track("thump", kicker(170, 45, 260, dist=0.1), [(0, 200, A2, 100)], volume=95),
-    ], -2.0, 1.1),
+    ], -2.0, 1.2),
     # Someone won: a bright climb up the scale that rings out.
     "win": ([
         track("climb", glass(), [(i * 85, 90, key, 92 + i) for i, key in enumerate([A4, CS5, E5, A5, CS6, E6])]
               + [(520, 700, A6, 90)],
-              amp=envelope("elvol", decay=0.5, sustain=0.0, release=0.4), effects=plate(0.35, tail=0.8)),
+              amp=envelope("elvol", decay=0.5, sustain=0.0, release=0.4), effects=plate(0.3, tail=0.55)),
         track("chord", triple([(TRIANGLE, 0, 100, 0), (TRIANGLE, 0, 70, 8), (SINE, 12, 40, 0)]),
               [(520, 650, A4, 70), (520, 650, CS5, 62), (520, 650, E5, 62)],
-              amp=envelope("elvol", attack=0.02, decay=0.7, release=0.5), cutoff=(3200, 0.3, 0.6), effects=plate(0.4, tail=0.85)),
-    ], -2.0, 2.4),
+              amp=envelope("elvol", attack=0.02, decay=0.7, release=0.5), cutoff=(3200, 0.3, 0.6), effects=plate(0.3, tail=0.55)),
+    ], -2.0, 2.6),
     # Mute on/off: a tiny click.
     "ui": ([
         track("click", kicker(3000, 1400, 30, click=0.6), [(0, 30, A5, 100)]),
@@ -174,13 +176,13 @@ SOUNDS = {
     # Pressing a menu button: two notes up.
     "confirm": ([
         track("up", glass(), [(0, 45, A5, 90), (55, 70, E6, 100)],
-              amp=envelope("elvol", decay=0.12, release=0.06), effects=plate(0.12, tail=0.4)),
-    ], -5.0, 0.35),
+              amp=envelope("elvol", decay=0.12, release=0.06), effects=plate(0.1, tail=0.3)),
+    ], -5.0, 0.45),
     # Going back: the same two notes, down and softer.
     "back": ([
         track("down", glass(), [(0, 45, E6, 85), (55, 70, A5, 80)],
-              amp=envelope("elvol", decay=0.12, release=0.06), cutoff=(4200, 0.2, 0.2), effects=plate(0.1, tail=0.4)),
-    ], -7.0, 0.35),
+              amp=envelope("elvol", decay=0.12, release=0.06), cutoff=(4200, 0.2, 0.2), effects=plate(0.08, tail=0.3)),
+    ], -7.0, 0.45),
     # A swing in the 1v1 final: a short rising zip with a breath of noise.
     "swing": ([
         track("zip", kicker(320, 1500, 140, noise=0.3, slope=0.3, env=0.3), [(0, 90, A4, 100)]),
@@ -193,23 +195,23 @@ SOUNDS = {
     "start": ([
         track("run", glass(), [(i * 42, 70, key, 80 + i * 2) for i, key in enumerate([A4, B4, CS5, E5, FS5, A5, B5, CS6, E6])]
               + [(400, 380, A6, 92)],
-              amp=envelope("elvol", decay=0.18, release=0.12), effects=plate(0.3, tail=0.75)),
+              amp=envelope("elvol", decay=0.18, release=0.12), effects=plate(0.25, tail=0.5)),
         track("swell", triple([(TRIANGLE, 0, 100, 0), (TRIANGLE, 0, 80, 10), (TRIANGLE, 7, 50, 0)]),
               [(0, 450, A3, 70)], amp=envelope("elvol", attack=0.35, decay=0.3, sustain=0.6, release=0.3),
-              cutoff=(900, 0.3, 0.4), effects=plate(0.3)),
-    ], -3.0, 1.4),
+              cutoff=(900, 0.3, 0.4), effects=plate(0.25, tail=0.5)),
+    ], -3.0, 1.6),
     # Big screen changes (the triangle shatter): glass falling apart.
     "shatter": ([
         track("shards", glass(), [(i * 28, 60, key, 95 - i * 5) for i, key in enumerate([E7, CS7, A6, FS6, E6, CS6, B5, A5])],
-              amp=envelope("elvol", decay=0.11, release=0.08), effects=plate(0.3, tail=0.7)),
+              amp=envelope("elvol", decay=0.11, release=0.08), effects=plate(0.22, tail=0.45)),
         track("air", triple([(NOISE, 0, 100, 0)]), [(0, 260, A4, 70)],
               amp=envelope("elvol", attack=0.01, decay=0.3, release=0.1), cutoff=(7000, 0.4, 0.3), volume=35),
-    ], -5.0, 0.9),
+    ], -5.0, 1.1),
     # Someone joined the room: a round little pop.
     "join": ([
         track("pop", kicker(900, 380, 45, click=0.2), [(0, 45, A5, 100)], volume=80),
-        track("ring", glass(), [(20, 60, CS6, 90)], amp=envelope("elvol", decay=0.14, release=0.06), effects=plate(0.12, tail=0.4)),
-    ], -6.0, 0.35),
+        track("ring", glass(), [(20, 60, CS6, 90)], amp=envelope("elvol", decay=0.14, release=0.06), effects=plate(0.1, tail=0.3)),
+    ], -6.0, 0.45),
 }
 
 
@@ -226,20 +228,30 @@ def read_wav(path):
 
 
 def finish(samples, channels, rate, peak_db, longest):
-    """Trims silence before and after, fades the end, sets the peak level."""
-    threshold = 0.0008 * 32768
+    """Trims silence before and after, fades the end out, sets the peak level.
+
+    The sound ends where it has died away to -55 dB, or at `longest`, and
+    the last part (a third of it, at least 60 ms) fades smoothly to nothing
+    on a cosine curve, so no sound stops with a click or a cut-off ring.
+    """
     frames = len(samples) // channels
-    loud = [i for i in range(frames) if max(abs(samples[i * channels + c]) for c in range(channels)) > threshold]
+    loudest = max(abs(s) for s in samples) or 1
+
+    def level(i):
+        return max(abs(samples[i * channels + c]) for c in range(channels))
+
+    loud = [i for i in range(frames) if level(i) > loudest * 0.0018]  # -55 dB
     if not loud:
         raise SystemExit("LMMS rendered silence")
     start = max(loud[0] - int(rate * 0.002), 0)
-    end = min(loud[-1] + int(rate * 0.02), frames, start + int(rate * longest))
-    out = []
+    end = min(loud[-1] + int(rate * 0.03), frames, start + int(rate * longest))
     peak = max(abs(s) for s in samples[start * channels:end * channels]) or 1
     gain = (10 ** (peak_db / 20.0)) * 32767 / peak
-    fade = int(rate * 0.015)
+    fade = max(int(rate * 0.06), (end - start) // 3)
+    out = []
     for i in range(start, end):
-        tail = min(1.0, (end - i) / fade)
+        left = (end - i) / fade
+        tail = 1.0 if left >= 1.0 else 0.5 - 0.5 * math.cos(math.pi * left)
         for c in range(channels):
             out.append(int(max(-32767, min(32767, samples[i * channels + c] * gain * tail))))
     return array.array("h", out)

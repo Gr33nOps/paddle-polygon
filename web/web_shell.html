@@ -8,7 +8,7 @@
 		<meta property="og:title" content="$GODOT_PROJECT_NAME">
 		<meta property="og:description" content="Online Pong for 2 to 10 friends on a low-poly polygon court, with a colour for every player. Knock-outs shrink the shape until the 1D Pong finale.">
 		<meta property="og:type" content="website">
-		<meta property="og:url" content="https://gr33nops.github.io/pong/">
+		<meta property="og:url" content="https://gr33nops.github.io/paddle-polygon/">
 		<meta property="og:image" content="index.png">
 		<meta name="twitter:card" content="summary_large_image">
 		<title>$GODOT_PROJECT_NAME</title>
@@ -59,33 +59,24 @@ body {
 }
 
 #status-card {
-	width: min(80vw, 380px);
+	width: min(60vw, 220px);
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	gap: 18px;
-	text-align: center;
-}
-
-#loader-title {
-	font-size: clamp(30px, 6vw, 44px);
-	font-weight: 800;
-	letter-spacing: 0.02em;
-	line-height: 1.05;
+	gap: 28px;
 }
 
 #loader-logo {
-	width: clamp(200px, 50vw, 300px);
-	height: auto;
-	margin: -36px 0 -48px;
-	animation: float 4s ease-in-out infinite;
+	width: 112px;
+	height: 112px;
+	animation: breathe 2.4s ease-in-out infinite;
 }
 
 #status-progress {
 	appearance: none;
 	-webkit-appearance: none;
 	width: 100%;
-	height: 8px;
+	height: 4px;
 	border: 0;
 	border-radius: 999px;
 	background: rgba(255, 255, 255, 0.12);
@@ -131,9 +122,9 @@ body {
 	to { background-position: -100% 0, 0 0; }
 }
 
-@keyframes float {
-	0%, 100% { transform: translateY(0); }
-	50% { transform: translateY(-8px); }
+@keyframes breathe {
+	0%, 100% { transform: scale(1); opacity: 1; }
+	50% { transform: scale(0.94); opacity: 0.8; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -150,8 +141,7 @@ body {
 
 		<div id="status" role="status" aria-live="polite">
 			<div id="status-card">
-				<div id="loader-title">PADDLE<br>POLYGON</div>
-				<img id="loader-logo" src="$GODOT_SPLASH" alt="" aria-hidden="true">
+				<img id="loader-logo" src="$GODOT_SPLASH" alt="Paddle Polygon">
 				<progress id="status-progress" aria-label="Loading Paddle Polygon"></progress>
 			</div>
 			<div id="status-notice"></div>
