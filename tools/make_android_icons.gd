@@ -10,8 +10,6 @@ func _initialize() -> void:
 	_render("res://assets/art/icon.svg", 192, OUT + "icon_192.png")
 	_render("res://tools/icon_foreground.svg", 432, OUT + "icon_foreground_432.png")
 	_render("res://tools/icon_background.svg", 432, OUT + "icon_background_432.png")
-	# The loading logo: the boot splash, and the web page's loading screen.
-	_render("res://tools/logo.svg", 320, "res://assets/art/logo.png")
 	quit()
 
 

@@ -9,13 +9,18 @@ Capital letters, digits and a little punctuation; lower-case letters show the
 capitals (the game writes in capitals). Anything else falls back to Inter in
 Godot (see scripts/ui/fonts.gd).
 
+It also puts the font into web/web_shell.html, for the loading screen.
+
 Only needs Python 3 (no packages):
     python tools/fonts/make_polygon_font.py
+    python tools/fonts/make_polygon_font.py --web-only   # just the web page
 """
 
+import base64
 import math
 import os
 import struct
+import sys
 import time
 
 UNITS = 1000
@@ -294,6 +299,27 @@ def build(path):
     print(f"wrote {path}: {len(order)} glyphs, {len(font)} bytes")
 
 
+def embed_in_web_shell(font_path, shell_path):
+    """Puts the font into the web page (web/web_shell.html), so its loading
+    screen writes the game's name in this font before the game has loaded."""
+    with open(font_path, "rb") as source:
+        data = base64.b64encode(source.read()).decode("ascii")
+    with open(shell_path, encoding="utf-8") as source:
+        page = source.read()
+    start, end = "/* polygon-font:start */", "/* polygon-font:end */"
+    head, rest = page.split(start)
+    _, tail = rest.split(end)
+    rule = ('\n@font-face {\n\tfont-family: "Paddle Polygon";\n'
+            f'\tsrc: url("data:font/ttf;base64,{data}") format("truetype");\n'
+            '\tfont-display: block;\n}\n')
+    with open(shell_path, "w", encoding="utf-8", newline="\n") as target:
+        target.write(head + start + rule + end + tail)
+    print(f"embedded the font in {shell_path}")
+
+
 if __name__ == "__main__":
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    build(os.path.join(root, "assets", "fonts", "PaddlePolygon.ttf"))
+    font_file = os.path.join(root, "assets", "fonts", "PaddlePolygon.ttf")
+    if "--web-only" not in sys.argv:
+        build(font_file)
+    embed_in_web_shell(font_file, os.path.join(root, "web", "web_shell.html"))

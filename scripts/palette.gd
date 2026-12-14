@@ -1,7 +1,7 @@
 extends RefCounted
 ## The game's colours. Every player has their own colour: their paddle and
 ## name use it, so you can tell sides apart at a glance.
-## tools/blender/make_assets.py uses the first six for the logo's paddles.
+## tools/make_card.py uses the first six for the share picture.
 
 const PLAYERS: Array[Color] = [
 	Color(1.00, 0.30, 0.43),  # rose

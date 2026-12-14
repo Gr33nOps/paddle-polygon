@@ -1,4 +1,4 @@
-"""Draws the game icon and the loading logo as SVG.
+"""Draws the game icon as SVG.
 
 The icon is the game itself, kept flat and simple: the white hexagon court
 on the indigo sky, one coral paddle and the white ball. Thick lines and
@@ -6,11 +6,10 @@ few shapes, so it still reads as a 16 px browser tab icon.
 
 Writes:
   assets/art/icon.svg          the icon (window, browser tab, Windows .exe)
-  tools/logo.svg               the loading logo (no background)
   tools/icon_foreground.svg    Android adaptive icon, front layer
   tools/icon_background.svg    Android adaptive icon, back layer
 
-Then render the PNGs (Android icons and assets/art/logo.png) with:
+Then render the Android PNGs with:
   godot --headless --path . --script res://tools/make_android_icons.gd
 
     python tools/make_icon.py
@@ -72,7 +71,6 @@ def write(path, text):
 
 
 write("assets/art/icon.svg", svg(128, sky(128, 28) + "\n\t" + mark(64, 64, 46), "Paddle Polygon icon."))
-write("tools/logo.svg", svg(128, mark(64, 64, 60), "Paddle Polygon loading logo."))
 # Android crops adaptive icons to a shape inside the middle 66 of 108, so
 # the court stays inside that circle.
 write("tools/icon_foreground.svg", svg(108, mark(54, 54, 29), "Android adaptive icon, front layer."))
