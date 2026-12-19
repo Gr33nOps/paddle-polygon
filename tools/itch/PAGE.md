@@ -1,8 +1,9 @@
 # itch.io page for Paddle Polygon
 
-Everything to fill in on itch.io's "Create a new project" page, in the order it
-asks. Images and upload files are made by `tools/itch/package.ps1` and the
-screenshot step; they end up in `build/itch/`.
+What the live page holds: https://z41n0.itch.io/paddle-polygon (the old /pong
+address forwards there). Change this file when you change the page. The upload
+files come from `tools/itch/package.ps1`; everything ends up in `build/itch/`,
+with the layered Photoshop files in `build/itch/psd/`.
 
 ## Basics
 
@@ -10,9 +11,9 @@ screenshot step; they end up in `build/itch/`.
 - **Project URL:** paddle-polygon
 - **Short description or tagline:** Online Pong for 2 to 10 players on a court that shrinks with every knockout.
 - **Classification:** Games
-- **Kind of project:** HTML (you also upload Windows and Android files below)
+- **Kind of project:** HTML (Windows and Android files are uploaded too)
 - **Release status:** Released
-- **Pricing:** No payments (or "$0 or donate" if you'd like tips)
+- **Pricing:** $0 or donate
 
 ## Uploads
 
@@ -34,48 +35,54 @@ screenshot step; they end up in `build/itch/`.
 
 ## Description
 
-Paste this into the description box:
-
 ---
 
-**Pong, but everyone gets a side.**
+## Pong, but everyone gets a side.
 
-Up to ten players share one court. With five players it's a pentagon, with ten
-a decagon: every player guards one wall. Miss the ball and you're out. Your
-wall vanishes and the court folds into the next smaller shape, until the last
-two face off on a single line in a 1D finale where timing beats aim.
+Ten players stand on a ten-sided court, each guarding one wall. Let the ball
+past you once and you're out. Your side folds away, the court shrinks to the
+next shape, and everyone left keeps playing.
 
-**Play with anyone:** press play and you're put in a public match. It starts by
-itself once two people are in.
+When only two players remain, the court flattens into a line. There's nothing to
+steer any more: you swing when the ball reaches you, and the later you dare to
+swing, the faster it flies back.
 
-**Play with friends:** make a room, send the link (or the six-letter code), and
-press start when everyone's in. Rooms are private unless you open them up.
+## How to play together
 
-- 2 to 10 players, online, free
-- Browser, Windows and Android all play together
-- Every player has their own colour, so you can always find your paddle
-- Made for short rounds: a match takes a few minutes
+- **Play with anyone:** press play and you join the next open room. The match
+  starts by itself 10 seconds after a second player arrives.
+- **Play with friends:** press friends, create a room and send the invite link
+  or the room code. Up to 10 can join, and players in the browser, on Windows
+  and on Android all share the same rooms.
 
-**Controls**
+Every player needs their own device. A match lasts a minute or two, so there's
+always time for another one.
+
+## Controls
 
 | | Keyboard | Controller | Phone |
 |---|---|---|---|
-| Move | ← → or A D | Left stick or D-pad | Slide a thumb sideways, or hold left or right |
-| Swing (line finale) | Space, ↑ or W | A | Tap |
-| Back | Esc | B | Arrow in the top-left corner |
-| Mute | M | | |
+| **Move** | Left / Right or A / D | Left stick or D-pad | Slide a thumb, or hold the left or right half |
+| **Swing on the line** | Space, Up or W | A | Tap |
+| **Back** | Esc | B | Arrow in the top corner |
+| **Mute** | M | | In settings |
 
-The game server is free hosting that sleeps when nobody's playing. If the first
-connection takes up to a minute, it's waking up; after that it's quick.
+## Good to know
 
-Made with Godot. Source code: https://github.com/Gr33nOps/paddle-polygon
+- The game is online only and there are no bots, so bring at least one friend if
+  nobody is around.
+- The server sleeps when nobody is playing. If connecting takes up to a minute,
+  it's waking up, and after that it's quick.
+
+Found a bug or have an idea? Leave a comment below. The source code is on
+[GitHub](https://github.com/Gr33nOps/paddle-polygon).
 
 ---
 
 ## Details
 
 - **Genre:** Action
-- **Tags:** pong, multiplayer, online, arcade, party-game, battle-royale, minimalist, low-poly (leave off "local multiplayer": every player needs their own device)
+- **Tags:** 2d, arcade, casual, godot, pong, multiplayer, online-multiplayer, battle-royale, party-game, minimalist (leave off "local multiplayer": every player needs their own device)
 - **AI generation disclosure:** answer this one yourself; itch.io asks whether
   the project used generative AI.
 - **Accessibility:** leave blank. Controls can't be remapped yet, and
@@ -83,12 +90,19 @@ Made with Godot. Source code: https://github.com/Gr33nOps/paddle-polygon
   wall, which helps).
 - **Inputs:** Keyboard, Gamepad (any), Touchscreen
 - **Multiplayer:** Server-based networked multiplayer. Player count 2 to 10.
+- **Average session:** A few minutes
 - **Languages:** English
 - **Links:** GitHub repository (above)
 
 ## Images
 
 - **Cover image:** `cover.png` (630 × 500)
-- **Screenshots, in this order:** `match.png`, `room.png`, `line.png`,
-  `phone_match.png`, `title.png`, `over.png`
-- **Theme:** background `#17143D`, text and links `#FFFFFF`, buttons `#453DA3`
+- **Screenshots, in this order:** `gameplay.gif`, `shot1.png` to `shot5.png`
+
+## Theme
+
+- **BG and BG 2:** `#1c194d`. **Text and headers:** `#ffffff`.
+  **Link:** `#26c7fa`. **Buttons:** `#ff4d6d`
+- **Screenshots:** Sidebar
+- **Banner:** `banner.png` (1920 × 380), centred: just the name and the tagline. **Background:** none, kept plain
+- **Embed BG:** `embed.png` (960 × 540; itch.io shows it at its real size)

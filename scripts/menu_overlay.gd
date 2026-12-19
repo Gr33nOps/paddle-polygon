@@ -15,8 +15,6 @@ extends CanvasLayer
 
 signal chosen(id: String)
 signal text_entered
-## A screen was just shown (the background ripples).
-signal opened
 
 const Palette = preload("res://scripts/palette.gd")
 const Fonts = preload("res://scripts/ui/fonts.gd")
@@ -156,7 +154,6 @@ func _field_style(focused: bool) -> StyleBox:
 	# A solid outline all the way round: white while typing.
 	box.line = Palette.TEXT if focused else Palette.BUTTON
 	box.line_width = 4.0
-	box.cut = PlayerTag.CUT + 4.0
 	box.content_margin_left = 30.0
 	box.content_margin_right = 30.0
 	return box
@@ -202,7 +199,6 @@ func open(heading: String, status_text: String, buttons: Array, main: String = "
 	if _corner.visible:
 		_corner.enter(0.05)
 	_highlight_cursor()
-	opened.emit()
 
 
 ## Shows the text box with a hint inside it ("YOUR NAME", "ROOM CODE").

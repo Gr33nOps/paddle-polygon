@@ -75,7 +75,6 @@ func _ready() -> void:
 	_fit_screen()
 	menu = MenuOverlay.new()
 	add_child(menu)
-	menu.opened.connect(court.pulse_backdrop)
 	var touch_layer := CanvasLayer.new()
 	touch_layer.layer = 6
 	add_child(touch_layer)
@@ -123,7 +122,6 @@ func _fit_screen() -> void:
 
 func show_title() -> void:
 	# Opening the game, or coming home from a room or match: the shatter.
-	# Coming back from a small menu just ripples the background.
 	if not _started or phase in [Phase.WAIT, Phase.ROOM, Phase.PLAYING, Phase.OVER]:
 		wipe.play()
 		Sound.play("shatter")

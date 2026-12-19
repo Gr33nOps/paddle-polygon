@@ -1,6 +1,6 @@
 extends Control
 ## The big screen change (a match starting, the game ending, going home):
-## the screen is covered by the background's triangles, which then shatter
+## the screen is covered by triangles in the background colour, which shatter
 ## away from the middle out. Each one shrinks and twists to nothing,
 ## revealing the new screen. It is only a picture over the top: the new
 ## screen is already there underneath, and it never blocks input.
@@ -45,11 +45,11 @@ func _draw() -> void:
 		var shift := -side * 0.5 if posmod(row, 2) == 1 else 0.0
 		for column in range(-1, int(ceil(area.x / side)) + 2):
 			var left := column * side + shift
-			_piece(PackedVector2Array([Vector2(left, bottom), Vector2(left + side * 0.5, top), Vector2(left + side, bottom)]), area, middle_of_screen, farthest, 1.0)
-			_piece(PackedVector2Array([Vector2(left + side * 0.5, top), Vector2(left + side * 1.5, top), Vector2(left + side, bottom)]), area, middle_of_screen, farthest, -1.0)
+			_piece(PackedVector2Array([Vector2(left, bottom), Vector2(left + side * 0.5, top), Vector2(left + side, bottom)]), middle_of_screen, farthest, 1.0)
+			_piece(PackedVector2Array([Vector2(left + side * 0.5, top), Vector2(left + side * 1.5, top), Vector2(left + side, bottom)]), middle_of_screen, farthest, -1.0)
 
 
-func _piece(points: PackedVector2Array, area: Vector2, centre: Vector2, farthest: float, twist: float) -> void:
+func _piece(points: PackedVector2Array, centre: Vector2, farthest: float, twist: float) -> void:
 	var middle := (points[0] + points[1] + points[2]) / 3.0
 	var delay := middle.distance_to(centre) / farthest * SPREAD
 	var t := clampf((_time - delay) / VANISH, 0.0, 1.0)
@@ -63,5 +63,4 @@ func _piece(points: PackedVector2Array, area: Vector2, centre: Vector2, farthest
 	var angle := amount * twist * PI / 3.0
 	for index in 3:
 		points[index] = middle + ((points[index] - middle) * keep).rotated(angle)
-	var color := Palette.SKY_TOP.lerp(Palette.SKY_BOTTOM, clampf(middle.y / area.y, 0.0, 1.0))
-	draw_colored_polygon(points, color.lightened(amount * 0.25))
+	draw_colored_polygon(points, Palette.SKY.lightened(amount * 0.25))

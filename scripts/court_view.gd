@@ -1,6 +1,6 @@
 extends Node3D
 ## Shows the match: a flat, 2D-looking court seen almost straight from above,
-## with a white outline, a paddle in each player's colour, the ball and its
+## just a white outline, a paddle in each player's colour, the ball and its
 ## trail, player names and a one-word status line. It never changes the game;
 ## it only shows a simulation.
 ##
@@ -15,9 +15,7 @@ extends Node3D
 
 const ArenaSimulation = preload("res://scripts/arena_simulation.gd")
 const Palette = preload("res://scripts/palette.gd")
-const CourtFloor = preload("res://scripts/court_floor.gd")
 const CourtWalls = preload("res://scripts/court_walls.gd")
-const Backdrop = preload("res://scripts/backdrop.gd")
 const Shards = preload("res://scripts/shards.gd")
 const Fonts = preload("res://scripts/ui/fonts.gd")
 
@@ -80,14 +78,12 @@ var line_reveal := 0.0
 ## Brief highlight on your hit zone after you swing.
 var swing_flash := 0.0
 
-var _floor: CourtFloor
 var _walls: CourtWalls
 var _track: MeshInstance3D
 var _pads: Array[MeshInstance3D] = []
 var _trail: MeshInstance3D
 var _trail_points: Array[Vector3] = []
 var _shards: Shards
-var _backdrop: Backdrop
 
 var _meshes := {}
 var _flat: StandardMaterial3D
@@ -95,7 +91,6 @@ var _paddle_materials: Array[StandardMaterial3D] = []
 var _pad_materials: Array[StandardMaterial3D] = []
 
 var _fold_from := PackedVector2Array()
-var _fold_order: Array = []
 var _fold_removed_wall := -1
 ## The empty court shown behind the menus, or null during a match.
 var _preview = null
@@ -127,15 +122,10 @@ func _ready() -> void:
 # --- building the scene -------------------------------------------------------
 
 func _build_world() -> void:
-	# The background is drawn in 2D on a layer behind the 3D.
-	var back_layer := CanvasLayer.new()
-	back_layer.layer = -1
-	add_child(back_layer)
-	_backdrop = Backdrop.new()
-	back_layer.add_child(_backdrop)
+	# One plain colour behind everything.
 	var environment := Environment.new()
-	environment.background_mode = Environment.BG_CANVAS
-	environment.background_canvas_max_layer = -1
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Palette.SKY
 	environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	var world := WorldEnvironment.new()
 	world.environment = environment
@@ -152,9 +142,6 @@ func _build_world() -> void:
 
 
 func _build_court() -> void:
-	_floor = CourtFloor.new()
-	_floor.material_override = _flat
-	add_child(_floor)
 	_walls = CourtWalls.new()
 	_walls.material_override = _flat
 	add_child(_walls)
@@ -266,7 +253,7 @@ func _aim_camera(offset: Vector3, delta: float) -> void:
 
 ## Shows an empty court of the given size behind the menus. It turns slowly.
 func show_preview(players: int) -> void:
-	if not _floor.visible and not _track.visible:
+	if not _walls.visible and not _track.visible:
 		_zoom = ARRIVE_ZOOM
 	_preview = ArenaSimulation.new()
 	_preview.reset_match(players)
@@ -294,7 +281,6 @@ func hide_match() -> void:
 func clear() -> void:
 	_preview = null
 	hide_match()
-	_floor.visible = false
 	_walls.visible = false
 
 
@@ -325,7 +311,6 @@ func start_match(sim: ArenaSimulation) -> void:
 ## shatters the knocked-out player's wall.
 func start_fold(sim: ArenaSimulation, order_before: Array, corners_before: PackedVector2Array) -> void:
 	_fold_from = corners_before
-	_fold_order = order_before.duplicate()
 	_fold_removed_wall = -1
 	for wall in order_before.size():
 		if not sim.order.has(order_before[wall]):
@@ -350,7 +335,7 @@ func is_folding() -> bool:
 ## wall (the online view's predictions).
 func draw_match(sim: ArenaSimulation, my_seat: int, player_names: Array[String], ball_position: Vector2, paddle_position: Callable, hint: String, delta: float) -> void:
 	# A court that wasn't on screen arrives: it zooms in and spins into place.
-	if _preview == null and not _floor.visible and not _track.visible:
+	if _preview == null and not _walls.visible and not _track.visible:
 		_zoom = ARRIVE_ZOOM
 		_spin = ARRIVE_SPIN
 	_preview = null
@@ -384,11 +369,6 @@ func draw_match(sim: ArenaSimulation, my_seat: int, player_names: Array[String],
 ## positive is to the right on computers and up on phones.
 func _along_line(distance: float) -> Vector2:
 	return Vector2(0.0, -distance) if line_vertical else Vector2(distance, 0.0)
-
-
-## Starts a polygon ripple across the background (screens changing).
-func pulse_backdrop(origin: Vector2 = Vector2(-1.0, -1.0)) -> void:
-	_backdrop.pulse(origin)
 
 
 ## Turns a point in court coordinates into a point on the court plane.
@@ -429,7 +409,8 @@ func _turn_view_to(sim: ArenaSimulation, my_seat: int) -> void:
 	if sim.is_line():
 		line_flip = -1.0 if my_wall == 1 else 1.0
 	else:
-		view_rotation = (-TAU * my_wall / sim.wall_count() if my_wall >= 0 else 0.0) + _spin
+		var walls := sim.wall_count()
+		view_rotation = (-TAU * my_wall / walls if my_wall >= 0 else 0.0) + _spin
 
 
 func _update_court(sim: ArenaSimulation, my_seat: int) -> void:
@@ -440,9 +421,9 @@ func _update_court(sim: ArenaSimulation, my_seat: int) -> void:
 	var target := corners_on_screen(sim.wall_count())
 	var can_fold := is_folding() and _fold_removed_wall >= 0 and _fold_from.size() == target.size() + 1
 	if can_fold:
-		_show_polygon(_folded_corners(target), _wall_colors(_fold_order))
+		_show_polygon(_folded_corners(target))
 	else:
-		_show_polygon(target, _wall_colors(sim.order))
+		_show_polygon(target)
 
 
 func _update_line_finale(sim: ArenaSimulation, my_seat: int) -> void:
@@ -456,34 +437,22 @@ func _update_line_finale(sim: ArenaSimulation, my_seat: int) -> void:
 		var shrinking := PackedVector2Array()
 		for point in _fold_from:
 			shrinking.append(point.lerp(middle, line_reveal))
-		_show_polygon(shrinking, _wall_colors(_fold_order))
+		_show_polygon(shrinking)
 	else:
-		_show_polygon(PackedVector2Array(), _wall_colors([]))
+		_show_polygon(PackedVector2Array())
 
 
-func _wall_colors(order: Array) -> Array[Color]:
-	var colors: Array[Color] = []
-	for seat in order:
-		colors.append(Palette.player(int(seat)))
-	return colors
-
-
-## The walls are white; colors only tints each player's slice of the floor.
-func _show_polygon(points: PackedVector2Array, colors: Array[Color]) -> void:
+## The court is only its white outline; the plain background shows inside.
+func _show_polygon(points: PackedVector2Array) -> void:
 	corners = points
 	var shown := points.size() >= 3
-	_floor.visible = shown
 	_walls.visible = shown
 	if not shown:
 		return
 	var local := PackedVector2Array()
 	for point in points:
 		local.append((point - CENTER) * METRES)
-	_floor.build(local, colors)
-	var white: Array[Color] = []
-	white.resize(colors.size())
-	white.fill(Palette.TEXT)
-	_walls.build(local, white)
+	_walls.build(local, Palette.TEXT)
 
 
 ## The track and the two hit-zone pads of the line finale.

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108">
 	<!-- Android adaptive icon, front layer. Made by tools/make_icon.py. -->
 	<path d="M83.00,54.00 68.50,79.11 39.50,79.11 25.00,54.00 39.50,28.89 68.50,28.89Z M77.31,54.00 65.65,74.18 42.35,74.18 30.69,54.00 42.35,33.82 65.65,33.82Z" fill="#ffffff" fill-rule="evenodd"/>
-	<rect x="44.43" y="65.48" width="19.14" height="4.35" rx="1.09" fill="#ff4d6d"/>
+	<polygon points="46.60,65.48 61.40,65.48 63.57,67.66 61.40,69.83 46.60,69.83 44.43,67.66" fill="#ff4d6d"/>
 	<polygon points="62.99,53.85 59.22,56.03 55.45,53.85 55.45,49.51 59.22,47.33 62.99,49.50" fill="#ffffff"/>
 </svg>

@@ -106,7 +106,9 @@ func _draw() -> void:
 			var base := Vector2(touch["anchor"], touch["start"].y)
 			var knob := Vector2(touch["knob"], touch["start"].y)
 			draw_colored_polygon(_octagon(base, PAD_RADIUS, 0.0), Color(1.0, 1.0, 1.0, 0.08 * fade))
-			draw_rect(Rect2(Vector2(minf(base.x, knob.x), base.y - 5.0), Vector2(absf(knob.x - base.x), 10.0)), Color(1.0, 1.0, 1.0, 0.12 * fade))
+			# A wedge from the middle of the pad out to the thumb.
+			if absf(knob.x - base.x) > 4.0:
+				draw_colored_polygon(PackedVector2Array([base, knob - Vector2(0.0, 14.0), knob + Vector2(0.0, 14.0)]), Color(1.0, 1.0, 1.0, 0.14 * fade))
 			draw_colored_polygon(_octagon(knob, KNOB_RADIUS, 0.0), Color(1.0, 1.0, 1.0, 0.4 * fade))
 		else:
 			holding[0 if touch["finger"].x < size.x * 0.5 else 1] = true

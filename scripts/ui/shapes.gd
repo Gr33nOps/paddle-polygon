@@ -34,6 +34,18 @@ static func cut_rect(rect: Rect2, cut: float) -> PackedVector2Array:
 		Vector2(e.x - cut, e.y), Vector2(p.x + cut, e.y), Vector2(p.x, e.y - cut), Vector2(p.x, p.y + cut)])
 
 
+## A long hexagon: flat top and bottom, pointed ends. The shape of the
+## paddles, the name tags, the text box and the line finale's hit zones.
+static func pointed(rect: Rect2) -> PackedVector2Array:
+	var p := rect.position
+	var e := rect.end
+	var cut := minf(rect.size.y, rect.size.x) * 0.5
+	var middle := p.y + rect.size.y * 0.5
+	return PackedVector2Array([
+		Vector2(p.x + cut, p.y), Vector2(e.x - cut, p.y), Vector2(e.x, middle),
+		Vector2(e.x - cut, e.y), Vector2(p.x + cut, e.y), Vector2(p.x, middle)])
+
+
 ## The solid side under a flat convex shape seen from slightly above: the
 ## shape and the shape moved down by depth, wrapped in one outline.
 static func side(face: PackedVector2Array, depth: float) -> PackedVector2Array:
