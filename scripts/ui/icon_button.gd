@@ -103,15 +103,14 @@ func _restyle() -> void:
 	queue_redraw()
 
 
-## The octagon face: a square with its corners cut this far is a regular
-## octagon. The solid side shows below it.
+## The face: a regular octagon. The solid side shows below it.
 func _face() -> PackedVector2Array:
 	var height := diameter - SIDE
 	return Shapes.cut_rect(Rect2((diameter - height) * 0.5, 0.0, height, height), height * 0.293)
 
 
 func _draw() -> void:
-	var ink := Palette.SKY_BOTTOM if selected else Palette.TEXT
+	var ink := Palette.SKY if selected else Palette.TEXT
 	var fill := Palette.TEXT if selected else Palette.BUTTON
 	var c := Vector2(size.x * 0.5, (size.y - SIDE) * 0.5)
 	var u := diameter * 0.01
@@ -131,8 +130,10 @@ func _draw() -> void:
 			Shapes.fill(self, gear, ink)
 			Shapes.fill(self, _octagon(c, 9.0 * u, _spin), fill)
 		"create":
-			draw_rect(Rect2(c - Vector2(21, 5.5) * u, Vector2(42, 11) * u), ink)
-			draw_rect(Rect2(c - Vector2(5.5, 21) * u, Vector2(11, 42) * u), ink)
+			# A plus with pointed ends.
+			Shapes.fill(self, Shapes.pointed(Rect2(c - Vector2(24, 5.5) * u, Vector2(48, 11) * u)), ink)
+			_shape([c + Vector2(0, -24) * u, c + Vector2(5.5, -18.5) * u, c + Vector2(5.5, 18.5) * u, c + Vector2(0, 24) * u,
+				c + Vector2(-5.5, 18.5) * u, c + Vector2(-5.5, -18.5) * u], ink)
 		"back":
 			# A bold chevron pointing left.
 			_shape([c + Vector2(-16, 0) * u, c + Vector2(4, -21) * u, c + Vector2(17, -21) * u,
@@ -194,12 +195,17 @@ func _draw() -> void:
 				c + Vector2(5, -18) * u, c + Vector2(10, -13) * u, c + Vector2(10, 0) * u]), line * 0.85, ink, false)
 			_shape([c + Vector2(-19, -3) * u, c + Vector2(19, -3) * u, c + Vector2(19, 16) * u, c + Vector2(14, 21) * u,
 				c + Vector2(-14, 21) * u, c + Vector2(-19, 16) * u], ink)
-			draw_rect(Rect2(c + Vector2(-2.5, 4) * u, Vector2(5, 9) * u), fill)
+			# The keyhole is a diamond.
+			_shape([c + Vector2(0, 2) * u, c + Vector2(5, 8.5) * u, c + Vector2(0, 15) * u, c + Vector2(-5, 8.5) * u], fill)
 		"sound_on", "sound_off":
 			_shape([c + Vector2(-22, -8) * u, c + Vector2(-12, -8) * u, c + Vector2(2, -21) * u, c + Vector2(2, 21) * u, c + Vector2(-12, 8) * u, c + Vector2(-22, 8) * u], ink)
 			if kind == "sound_on":
-				draw_rect(Rect2(c + Vector2(9, -7) * u, Vector2(5, 14) * u), ink)
-				draw_rect(Rect2(c + Vector2(18, -13) * u, Vector2(5, 26) * u), ink)
+				# Two sound waves with pointed ends.
+				for wave in [[11.5, 9.0], [20.5, 16.0]]:
+					var x: float = wave[0]
+					var tall: float = wave[1]
+					_shape([c + Vector2(x, -tall) * u, c + Vector2(x + 2.5, 2.5 - tall) * u, c + Vector2(x + 2.5, tall - 2.5) * u,
+						c + Vector2(x, tall) * u, c + Vector2(x - 2.5, tall - 2.5) * u, c + Vector2(x - 2.5, 2.5 - tall) * u], ink)
 			else:
 				draw_line(c + Vector2(9, -9) * u, c + Vector2(23, 9) * u, ink, line * 0.8)
 				draw_line(c + Vector2(23, -9) * u, c + Vector2(9, 9) * u, ink, line * 0.8)

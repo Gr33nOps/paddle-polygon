@@ -3,10 +3,10 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
-		<meta name="theme-color" content="#17143d">
+		<meta name="theme-color" content="#1c194d">
 		<meta name="description" content="Paddle Polygon is online Pong for 2 to 10 friends: one paddle per side, a court that shrinks as players are knocked out, and a one-dimensional finale.">
 		<meta property="og:title" content="$GODOT_PROJECT_NAME">
-		<meta property="og:description" content="Online Pong for 2 to 10 friends on a low-poly polygon court, with a colour for every player. Knock-outs shrink the shape until the 1D Pong finale.">
+		<meta property="og:description" content="Online Pong for 2 to 10 friends on a polygon court, with a colour for every player. Knock-outs shrink the shape until the 1D Pong finale.">
 		<meta property="og:type" content="website">
 		<meta property="og:url" content="https://gr33nops.github.io/paddle-polygon/">
 		<meta property="og:image" content="https://gr33nops.github.io/paddle-polygon/index.png">
@@ -26,8 +26,7 @@
 :root {
 	color-scheme: dark;
 	--ink: #ffffff;
-	--sky-top: #2a2468;
-	--sky-bottom: #17143d;
+	--sky: #1c194d;
 	--plate: #110e2e;
 }
 
@@ -44,7 +43,7 @@ html, body {
 
 body {
 	color: var(--ink);
-	background: linear-gradient(180deg, var(--sky-top), var(--sky-bottom));
+	background: var(--sky);
 	font-family: "Paddle Polygon", "Segoe UI", system-ui, sans-serif;
 	overflow: hidden;
 }
@@ -57,15 +56,15 @@ body {
 	outline: none;
 }
 
-/* Loading screen: the game's name and a loading bar, both with the cut
-   corners of the game's buttons and name tags. */
+/* Loading screen: the game's name and a loading bar with pointed ends, like
+   the paddles. */
 #status {
 	position: fixed;
 	inset: 0;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	background: linear-gradient(180deg, var(--sky-top), var(--sky-bottom));
+	background: var(--sky);
 	z-index: 10;
 	transition: opacity 250ms ease-out;
 }
@@ -91,31 +90,31 @@ body {
 
 /* As wide as the name above it. */
 #loader-bar {
-	--cut: 10px;
+	--cut: 15px;
 	position: relative;
 	height: 30px;
 	background: var(--ink);
-	clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+	clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% 50%, calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 50%);
 }
 
 #loader-bar::before {
-	--cut: 8.3px;
+	--cut: 11px;
 	content: "";
 	position: absolute;
-	inset: 4px;
+	inset: 4px 5.7px;
 	background: var(--plate);
-	clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+	clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% 50%, calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 50%);
 }
 
 #loader-fill {
-	--cut: 6.7px;
+	--cut: min(7px, 50%);
 	position: absolute;
 	top: 8px;
 	bottom: 8px;
-	left: 8px;
+	left: 11.4px;
 	width: 0;
 	background: var(--ink);
-	clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+	clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% 50%, calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 50%);
 	transition: width 160ms linear;
 }
 
@@ -138,8 +137,8 @@ body {
 }
 
 @keyframes slide {
-	from { left: 8px; }
-	to { left: calc(72% - 8px); }
+	from { left: 11.4px; }
+	to { left: calc(72% - 11.4px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -203,11 +202,11 @@ const engine = new Engine(GODOT_CONFIG);
 				const share = Math.min(current / total, 1);
 				bar.classList.remove('waiting');
 				bar.setAttribute('aria-valuenow', String(Math.round(share * 100)));
-				fill.style.width = 'calc((100% - 16px) * ' + share + ')';
+				fill.style.width = 'calc((100% - 22.8px) * ' + share + ')';
 			}
 		},
 	}).then(() => {
-		fill.style.width = 'calc(100% - 16px)';
+		fill.style.width = 'calc(100% - 22.8px)';
 		loading.classList.add('done');
 		setTimeout(() => loading.remove(), 260);
 	}, showError);

@@ -1,8 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
 	<!-- Paddle Polygon icon. Made by tools/make_icon.py. -->
-	<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2468"/><stop offset="1" stop-color="#17143d"/></linearGradient></defs>
-	<rect width="128" height="128" rx="28" fill="url(#sky)"/>
-	<path d="M110.00,64.00 87.00,103.84 41.00,103.84 18.00,64.00 41.00,24.16 87.00,24.16Z M100.97,64.00 82.49,96.02 45.51,96.02 27.03,64.00 45.51,31.98 82.49,31.98Z" fill="#ffffff" fill-rule="evenodd"/>
-	<rect x="48.82" y="82.22" width="30.36" height="6.90" rx="1.72" fill="#ff4d6d"/>
-	<polygon points="78.26,63.77 72.28,67.22 66.30,63.77 66.30,56.87 72.28,53.42 78.26,56.87" fill="#ffffff"/>
+	<polygon points="128.00,64.00 96.00,119.43 32.00,119.43 0.00,64.00 32.00,8.57 96.00,8.57" fill="#1c194d"/>
+	<path d="M118.00,64.00 91.00,110.77 37.00,110.77 10.00,64.00 37.00,17.23 91.00,17.23Z M107.40,64.00 85.70,101.59 42.30,101.59 20.60,64.00 42.30,26.41 85.70,26.41Z" fill="#ffffff" fill-rule="evenodd"/>
+	<polygon points="50.23,85.39 77.77,85.39 81.82,89.44 77.77,93.49 50.23,93.49 46.18,89.44" fill="#ff4d6d"/>
+	<polygon points="80.73,63.73 73.72,67.78 66.71,63.73 66.71,55.63 73.72,51.58 80.73,55.63" fill="#ffffff"/>
 </svg>

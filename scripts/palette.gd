@@ -16,11 +16,9 @@ const PLAYERS: Array[Color] = [
 	Color(0.08, 0.85, 0.77),  # teal
 ]
 
-## Background: a deep indigo, lighter at the top.
-const SKY_TOP := Color(0.15, 0.13, 0.37)
-const SKY_BOTTOM := Color(0.09, 0.08, 0.24)
-## The court's floor, a little darker than the background.
-const FLOOR := Color(0.07, 0.06, 0.19)
+## The background: one plain indigo (#1c194d) on every screen, inside the
+## court as well. project.godot, the web page and the icon use the same one.
+const SKY := Color(0.11, 0.098, 0.302)
 ## The line finale's track.
 const TRACK := Color(0.26, 0.23, 0.56)
 ## Text and the ball.

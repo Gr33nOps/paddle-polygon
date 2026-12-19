@@ -16,13 +16,13 @@
 
 ## The game
 
-Everyone in the room defends one side of a regular polygon: three friends play on a triangle, ten on a decagon. The court is a flat, low-poly polygon on a quiet indigo background, with a white outline, and every player has their own colour: their paddle and their name. Let the ball past your side once and you are out: your side folds away, the court shrinks to the next shape down, and you watch the rest of the match.
+Everyone in the room defends one side of a regular polygon: three friends play on a triangle, ten on a decagon. The court is a white outline on a plain indigo background (a triangle, a square, a pentagon and so on), and every player has their own colour: their paddle and their name. Let the ball past your side once and you are out: your side folds away, the court shrinks to the next shape down, and you watch the rest of the match.
 
 When only two players are left, the court collapses into a single line for a **1D Pong** finale: left to right on computers, top to bottom on phones. The ball runs back and forth along it, and you swing (Space, or a tap on a phone) while it is inside your coloured hit zone. The later you hit, the faster it flies back; swing too early and you are locked out for a moment. Whoever misses first loses, and the last player standing wins.
 
 Your own side is always drawn at the bottom of the screen, and every side shows its player's name. A live match can't be paused.
 
-Everything is in one polygon style: the menus are round octagon buttons with icons and almost no text, the lettering is the game's own polygon font, the background drifts slowly with a light sweeping across it, and big screen changes shatter into triangles.
+Everything is in one polygon style: the menus are round octagon buttons with icons and almost no text, the lettering is the game's own polygon font, the paddles, name tags and text box share one pointed shape, and big screen changes shatter into triangles.
 
 ## Play
 
@@ -172,9 +172,7 @@ scripts/
   arena.gd             game flow: menus, rooms, invites, input
   arena_simulation.gd  the rules: court, paddles, knockouts, shrinking, line finale
   court_view.gd        the 3D court, paddles, ball and names
-  court_floor.gd       builds the court's floor for any polygon
-  court_walls.gd       builds the coloured walls, cut to meet at the corners
-  backdrop.gd          the moving indigo triangle background
+  court_walls.gd       builds the court's white outline for any polygon
   shards.gd            low-poly shards that burst out of hits
   palette.gd           every colour, including one per player
   menu_overlay.gd      the menus

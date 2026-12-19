@@ -10,7 +10,7 @@ tops are bright, sides are darker, so a model reads as a solid block without
 any lights or textures. Models that take a player's colour are stored in
 greys; Godot multiplies them by the player's colour.
 
-The court itself (floor and the white walls) changes shape during a match,
+The court itself (its white outline) changes shape during a match,
 so Godot builds it in code from the same rules.
 
 Outputs:
@@ -98,14 +98,17 @@ def finish(name, bm, color_fn, seed=1, jitter=0.0):
 
 
 def make_paddle():
-    """A crisp bar, 1 m long (Godot stretches it), resting on the floor."""
+    """A crisp bar with pointed ends, 1 m long (Godot stretches it)."""
     bm = bmesh.new()
-    bmesh.ops.create_cube(bm, size=1.0)
-    for v in bm.verts:
-        v.co.x *= 1.0
-        v.co.y *= 0.14
-        v.co.z = (v.co.z + 0.5) * 0.11
-    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.012, segments=1, affect="EDGES", profile=0.5)
+    outline = [(-0.5, 0.0), (-0.42, -0.075), (0.42, -0.075), (0.5, 0.0), (0.42, 0.075), (-0.42, 0.075)]
+    low = [bm.verts.new((x, y, 0.0)) for x, y in outline]
+    high = [bm.verts.new((x, y, 0.11)) for x, y in outline]
+    n = len(outline)
+    for i in range(n):
+        bm.faces.new((low[i], low[(i + 1) % n], high[(i + 1) % n], high[i]))
+    bm.faces.new(list(reversed(low)))
+    bm.faces.new(high)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return finish("paddle", bm, lambda c, n: (by_facing(n),) * 3, seed=3)
 
 

@@ -260,13 +260,28 @@ func _test_scene_flow() -> void:
 	for _i in 60:
 		scene._physics_process(1.0 / 60.0)
 	_check(court.corners.size() == 6, "a knockout folds the court into the next polygon")
+	for seat in [1, 2]:
+		server_sim.knock_out(seat)
+		scene._on_snapshot(server_sim.snapshot())
+		for _i in 60:
+			scene._physics_process(1.0 / 60.0)
+	var lowest := -INF
+	for corner in court.corners:
+		lowest = maxf(lowest, corner.y)
+	var on_the_floor := 0
+	for corner in court.corners:
+		if absf(corner.y - lowest) < 1.0:
+			on_the_floor += 1
+	_check(court.corners.size() == 4 and on_the_floor == 2, "four players play on a square, standing flat on one side")
+	var mine: Vector2 = court.paddle_points[0]
+	_check(absf(mine.x - court.CENTER.x) < 1.0 and mine.y > court.CENTER.y, "your own side is the square's bottom")
 	server_sim.knock_out(0)
 	scene._on_snapshot(server_sim.snapshot())
 	scene._physics_process(1.0 / 60.0)
 	_check(court.hint_label.text.begins_with("YOU'RE OUT"), "a knocked-out player keeps watching")
 	scene.handle_key(KEY_ESCAPE)
 	_check(scene.phase == scene.Phase.PLAYING, "a live match can't be paused")
-	for seat in [1, 2, 4, 5]:
+	for seat in [4, 5]:
 		server_sim.knock_out(seat)
 	scene._on_snapshot(server_sim.snapshot())
 	_check(scene.phase == scene.Phase.OVER and menu.title.text == "NOOR WINS", "the game over screen names the winner")

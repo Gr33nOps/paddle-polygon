@@ -1,7 +1,7 @@
 """Draws the game icon as SVG.
 
 The icon is the game itself, kept flat and simple: the white hexagon court
-on the indigo sky, one coral paddle and the white ball. Thick lines and
+on plain indigo, one coral paddle and the white ball. Thick lines and
 few shapes, so it still reads as a 16 px browser tab icon.
 
 Writes:
@@ -20,7 +20,7 @@ import os
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 
-SKY_TOP, SKY_BOTTOM = "#2a2468", "#17143d"
+SKY = "#1c194d"
 LINE = "#ffffff"
 PADDLE = "#ff4d6d"
 
@@ -46,18 +46,22 @@ def mark(cx, cy, r):
     floor = cy + inner * math.sin(math.radians(60))
     width, height = r * 0.66, r * 0.15
     top = floor - r * 0.15 - height
-    parts.append(f'<rect x="{cx - width / 2:.2f}" y="{top:.2f}" width="{width:.2f}" height="{height:.2f}" '
-                 f'rx="{height * 0.25:.2f}" fill="{PADDLE}"/>')
+    left, right, half = cx - width / 2, cx + width / 2, height / 2
+    bar = [(left + half, top), (right - half, top), (right, top + half),
+           (right - half, top + height), (left + half, top + height), (left, top + half)]
+    parts.append(f'<polygon points="{points(bar)}" fill="{PADDLE}"/>')
     # The ball, just off the paddle.
     parts.append(f'<polygon points="{points(hexagon(cx + r * 0.18, cy - r * 0.08, r * 0.15, 30))}" fill="{LINE}"/>')
     return "\n\t".join(parts)
 
 
-def sky(size, rounded):
-    corner = f' rx="{rounded}"' if rounded else ""
-    return (f'<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">'
-            f'<stop offset="0" stop-color="{SKY_TOP}"/><stop offset="1" stop-color="{SKY_BOTTOM}"/>'
-            f'</linearGradient></defs>\n\t<rect width="{size}" height="{size}"{corner} fill="url(#sky)"/>')
+def sky(size):
+    return f'<rect width="{size}" height="{size}" fill="{SKY}"/>'
+
+
+def plate(cx, cy, r):
+    """The plain indigo hexagon the icon sits on: no square behind it."""
+    return f'<polygon points="{points(hexagon(cx, cy, r))}" fill="{SKY}"/>'
 
 
 def svg(size, body, comment):
@@ -70,9 +74,9 @@ def write(path, text):
         handle.write(text)
 
 
-write("assets/art/icon.svg", svg(128, sky(128, 28) + "\n\t" + mark(64, 64, 46), "Paddle Polygon icon."))
+write("assets/art/icon.svg", svg(128, plate(64, 64, 64) + "\n\t" + mark(64, 64, 54), "Paddle Polygon icon."))
 # Android crops adaptive icons to a shape inside the middle 66 of 108, so
 # the court stays inside that circle.
 write("tools/icon_foreground.svg", svg(108, mark(54, 54, 29), "Android adaptive icon, front layer."))
-write("tools/icon_background.svg", svg(108, sky(108, 0), "Android adaptive icon, back layer."))
+write("tools/icon_background.svg", svg(108, sky(108), "Android adaptive icon, back layer."))
 print("icons written")
